@@ -84,3 +84,19 @@ body[data-world=wonder] .vignette{background:linear-gradient(90deg,#06131c80,tra
   .mission-card header{flex-wrap:wrap}
   .mission-state{width:100%;padding-top:0}
 }
+
+/* Asteroid dodge */
+dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
+.game-wrap h2{margin:2px 0 8px}
+.game-hud{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:8px;color:#cfe3f1}
+.game-hud #g-lives{color:#ff7a8a;letter-spacing:2px}
+.game-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#060b18}
+.game-stage canvas{display:block;width:100%;height:auto;max-height:62dvh;aspect-ratio:5/8;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.game-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:#050a14b8}
+.game-overlay[hidden]{display:none}
+.game-overlay h3{margin:0;font-size:24px}
+.game-overlay p{margin:0 0 6px}
+.game-help{font-size:12px!important;margin:10px 0 0!important}
+@media (max-width:759px){
+  .utilities .tool[aria-label="Return to space"]{display:none} /* the NoviVerse logo already goes home */
+}

@@ -16,6 +16,7 @@ export class Interface {
           <button class="tool" data-action="audio" aria-label="Mute ambient sound" aria-pressed="false" title="Ambient planet sound">${icon('sound')}</button>
           <button class="tool" data-action="motion" aria-label="Reduce motion" aria-pressed="false" title="Reduce motion">${icon('motion')}</button>
           <button class="tool journal-tool" data-action="journal" aria-label="Open mission journal" title="Mission journal">${icon('journal')}<span class="stamp-badge" id="stamp-badge" hidden></span></button>
+          <button class="tool" data-action="play" aria-label="Play asteroid dodge" title="Play: asteroid dodge">${icon('game')}</button>
           <button class="tool" data-action="about" aria-label="About the science">${icon('info')}</button>
           <button class="tool" data-action="home" aria-label="Return to space">${icon('home')}</button>
         </nav>
@@ -85,6 +86,7 @@ export class Interface {
       if (action === 'wonder-challenge') actions.wonderActivity?.();
       if (action === 'close-modal') this.closeModal();
       if (action === 'journal') actions.journal?.();
+      if (action === 'play') actions.play?.();
       if (action === 'about') this.about();
       if (action === 'motion') actions.motion();
       if (action === 'audio') actions.audio?.();
