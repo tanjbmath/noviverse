@@ -15,7 +15,7 @@ const sound = new PlanetSoundEngine();
 const progress = new Progress();
 function checkMissions() {
   const awarded = awardStamps(progress);
-  for (const mission of awarded) ui.toast(`${icon('stamp')} Mission complete: ${mission.title}! ${mission.stamp} stamp added to your journal.`);
+  for (const mission of awarded) ui.queueToast(`${icon('stamp')} Mission complete: ${mission.title}! ${mission.stamp} stamp added to your journal.`);
   ui.setStampCount(stampCount(progress), missions.length);
 }
 let engine, world, operation = new AbortController(), busy = true, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -604,6 +604,6 @@ try {
   engine.onFrame = () => ui.project(engine);
   engine.onContextLost = () => { operation.abort(); ui.error('The graphics connection was interrupted. Reload to restart from space.'); };
   applyMotion();
-  ui.setStampCount(stampCount(progress), missions.length);
+  checkMissions();
   await home(true);
 } catch (error) { report(error); }

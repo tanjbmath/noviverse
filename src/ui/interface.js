@@ -217,6 +217,12 @@ export class Interface {
   closeModal() {
     this.cleanupModal?.(); this.cleanupModal = null;
     if (this.elements.modal.open) this.elements.modal.close();
+    if (this.queuedToast && !this.elements.modal.open) { const text = this.queuedToast; this.queuedToast = null; this.toast(text); }
+  }
+  // Celebrations earned inside a modal wait for it to close, so they are seen.
+  queueToast(text) {
+    if (this.elements.modal.open) { this.queuedToast = text; return; }
+    this.toast(text);
   }
   about() {
     this.openModal(`<p class="eyebrow">IMAGINATION MEETS EVIDENCE</p><h2 id="modal-title">A small guide to this universe.</h2>
