@@ -26,7 +26,7 @@ const ui = new Interface(app, {
   earthControl: action => { if (!busy && world?.kind === 'earth' && !ui.activeDiscovery) world.navigateControl(action); },
   activity: id => runActivity(id),
   journal: () => import('./ui/journal.js').then(module => module.journalActivity(ui, progress)),
-  play: () => import('./ui/game.js').then(module => module.dodgeActivity(ui, { reduced })).catch(report),
+  play: () => import('./ui/game.js').then(module => module.dodgeActivity(ui, { reduced, sound })).catch(report),
   track: (kind, id) => { progress.record(kind === 'surface' ? `surface:${id}` : id); checkMissions(); },
   activityComplete: id => { progress.record(id); if (id.startsWith('wonder:')) progress.record('wonder-challenge'); checkMissions(); },
   isLogged: id => progress.has(id),

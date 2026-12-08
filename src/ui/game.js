@@ -5,7 +5,7 @@ function readBest() { try { return Number(localStorage.getItem(BEST_KEY)) || 0; 
 function writeBest(value) { try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* session only */ } }
 
 // Asteroid dodge: steer Novi with a finger, mouse or arrow keys / WASD.
-export function dodgeActivity(ui, { reduced = false } = {}) {
+export function dodgeActivity(ui, { reduced = false, sound = null } = {}) {
   ui.openModal(`<div class="game-wrap">
     <p class="eyebrow">NOVI’S FLIGHT SCHOOL</p>
     <h2 id="modal-title">Asteroid dodge</h2>
@@ -33,6 +33,7 @@ export function dodgeActivity(ui, { reduced = false } = {}) {
   function start() {
     state = createDodge((Date.now() & 0xffffff) + 1); running = true; target = null; last = 0;
     overlay.hidden = true; canvas.focus?.();
+    sound?.unlock?.(); sound?.playEffect?.('start');
     bestEl.textContent = `Best ${best}`;
     cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
@@ -62,7 +63,10 @@ export function dodgeActivity(ui, { reduced = false } = {}) {
     if (!alive || !running) return;
     const dt = last ? (now - last) / 1000 : 0; last = now;
     const input = target ? { ...target } : { dx: (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy: (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0) };
+    const before = { stars: state.stars, lives: state.lives };
     stepDodge(state, dt, input);
+    if (state.stars > before.stars) sound?.playEffect?.('star');
+    if (state.lives < before.lives) sound?.playEffect?.(state.over ? 'over' : 'hit');
     draw(now / 1000);
     if (state.over) finish(); else raf = requestAnimationFrame(frame);
   }
