@@ -8,6 +8,7 @@ function createMockAudioContext() {
     events: [],
     setValueAtTime(v, t) { this.value = v; this.events.push(['set', v, t]); },
     linearRampToValueAtTime(v, t) { this.value = v; this.events.push(['ramp', v, t]); },
+    exponentialRampToValueAtTime(v, t) { this.value = v; this.events.push(['expramp', v, t]); },
     cancelScheduledValues(t) { this.events.push(['cancel', t]); },
   });
 
@@ -138,4 +139,19 @@ test('PlanetSoundEngine spawns, intensifies on surface close-up, crossfades betw
   engine.dispose();
   assert.equal(ctx.closed, true);
   assert.equal(engine.retiring.size, 0);
+});
+
+test('game sound effects respect mute, hidden tab and autoplay unlock', async () => {
+  const ctx = createMockAudioContext();
+  const engine = new PlanetSoundEngine(() => ctx);
+  assert.equal(engine.playEffect('star'), false, 'no sound before the user unlocks audio');
+  assert.equal(ctx.nodes.length, 0);
+  await engine.unlock();
+  assert.equal(engine.playEffect('star'), true);
+  assert.equal(engine.playEffect('nope'), false);
+  engine.setMuted(true);
+  assert.equal(engine.playEffect('hit'), false, 'muted engine stays silent');
+  engine.setMuted(false);
+  engine.setHidden(true);
+  assert.equal(engine.playEffect('hit'), false, 'hidden tab stays silent');
 });

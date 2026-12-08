@@ -304,6 +304,35 @@ export class PlanetSoundEngine {
     return this.muted;
   }
 
+  // Short synthesized effects for mini-games. Routed through the master gain,
+  // so the mute button and hidden-tab silence apply. Never creates or resumes
+  // the audio context itself: that only happens after a user gesture (unlock).
+  playEffect(name) {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || this.muted || this.hidden || ctx.state !== 'running') return false;
+    const defs = {
+      start: [[392, 0, 0.09, 'triangle', 0.16], [523.25, 0.09, 0.09, 'triangle', 0.16], [659.25, 0.18, 0.16, 'triangle', 0.16]],
+      star: [[880, 0, 0.07, 'sine', 0.18], [1318.5, 0.06, 0.14, 'sine', 0.18]],
+      hit: [[150, 0, 0.28, 'sawtooth', 0.22, 55]],
+      over: [[392, 0, 0.18, 'triangle', 0.18], [329.63, 0.18, 0.18, 'triangle', 0.18], [261.63, 0.36, 0.34, 'triangle', 0.18]],
+    };
+    const notes = defs[name];
+    if (!notes) return false;
+    const t0 = ctx.currentTime;
+    for (const [freq, delay, dur, type, level, endFreq] of notes) {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0 + delay);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + delay + dur);
+      gain.gain.setValueAtTime(0.0001, t0 + delay);
+      gain.gain.exponentialRampToValueAtTime(level, t0 + delay + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
+      osc.connect(gain); gain.connect(this.master);
+      osc.start(t0 + delay); osc.stop(t0 + delay + dur + 0.02);
+    }
+    return true;
+  }
+
   toggleMute() {
     this.setMuted(!this.muted);
     if (!this.muted) this.unlock();
