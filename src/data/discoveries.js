@@ -130,6 +130,7 @@ export const discoveries = {
       explanation: 'Mercury has a solid rocky crust made mostly of silicate minerals—similar to Earth’s dark volcanic rock—blanketed in a fine powder of crushed rock and dust called regolith. Deep beneath that thin rocky shell lies an enormous metallic iron core.',
       clues: 'Countless overlapping impact basins, bright crater rims, and long wrinkled cliff scarps cover the gray landscape because there is almost no wind or rain to wear them away.',
     },
+    activity: 'quiz:mercury', activityTitle: 'Take the Mercury quiz',
     sourceIds: ['mercury'],
   },
   venus: {
@@ -144,6 +145,7 @@ export const discoveries = {
       explanation: 'From space, we look down at dense clouds made of sulfuric acid droplets swirling in thick carbon dioxide gas. Hidden underneath those blinding clouds is solid ground made mostly of dark volcanic basalt rock, vast hardened lava plains, and rugged plateaus.',
       clues: 'Thick, swirling cream-and-gold cloud chevrons sweep swiftly around the planet while high-pressure heat bakes the rocky volcanic plains far below.',
     },
+    activity: 'quiz:venus', activityTitle: 'Take the Venus quiz',
     sourceIds: ['venus'],
   },
   mars: {
@@ -158,6 +160,7 @@ export const discoveries = {
       explanation: 'Mars’s solid crust is mostly dark volcanic basalt rock covered by a thick layer of fine rusty dust rich in oxidized iron—the same chemical reaction that turns iron rusty on Earth. At its cold north and south poles sit bright caps of water ice and frozen carbon dioxide.',
       clues: 'Rust-orange dust plains contrast with darker exposed basalt rock patches, carved canyon rifts, ancient craters, and gleaming white polar ice caps.',
     },
+    activity: 'quiz:mars', activityTitle: 'Take the Mars quiz',
     sourceIds: ['mars'],
   },
   jupiter: {
@@ -172,6 +175,7 @@ export const discoveries = {
       explanation: 'Jupiter has no solid ground to land on. What looks like a surface up close is an ocean of swirling clouds made of frozen ammonia crystals and ammonia-sulfur compounds floating above deep, crushing layers of hydrogen and helium gas.',
       clues: 'Alternating bright cloud zones, warm rust-brown belts, tiny white storm ovals, and the giant swirling Great Red Spot reveal relentless atmospheric winds.',
     },
+    activity: 'quiz:jupiter', activityTitle: 'Take the Jupiter quiz',
     sourceIds: ['jupiter'],
   },
   saturn: {
@@ -186,6 +190,7 @@ export const discoveries = {
       explanation: 'Like Jupiter, Saturn has no solid surface—just gradually thickening layers of hydrogen and helium gas topped by pale gold clouds of frozen ammonia crystals and misty haze. Overhead, its famous rings are made of billions of bright water-ice chunks and rocky dust.',
       clues: 'Silky butterscotch cloud bands ripple beneath the planet’s glowing limb while icy ring particles catch sunlight above the equator.',
     },
+    activity: 'quiz:saturn', activityTitle: 'Take the Saturn quiz',
     sourceIds: ['saturn'],
   },
   uranus: {
@@ -200,6 +205,7 @@ export const discoveries = {
       explanation: 'Uranus has no solid crust. Its serene cyan-blue cloud tops are made of cold hydrogen and helium gas laced with frozen methane crystals—which absorb red sunlight and reflect blue-green light—sitting above a deep hot mantle of water, ammonia, and methane fluids.',
       clues: 'Soft aquamarine haze bands wrap calmly around the tilted globe with a pale polar hood and faint, nearly vertical dust rings.',
     },
+    activity: 'quiz:uranus', activityTitle: 'Take the Uranus quiz',
     sourceIds: ['uranus'],
   },
   neptune: {
@@ -214,6 +220,7 @@ export const discoveries = {
       explanation: 'Neptune has no solid surface either. Its vivid cobalt-blue outer atmosphere is made of hydrogen, helium, and methane gas topped with bright wispy clouds of frozen methane crystals, floating above a super-pressurized interior of water, ammonia, and methane ices.',
       clues: 'Streaks of icy white cirrus clouds and dark churning vortices race across deep sapphire cloud bands driven by supersonic winds.',
     },
+    activity: 'quiz:neptune', activityTitle: 'Take the Neptune quiz',
     sourceIds: ['neptune'],
   },
   photosphere: {

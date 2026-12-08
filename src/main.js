@@ -6,9 +6,18 @@ import { PlanetSoundEngine } from './core/soundscape.js';
 import { Interface } from './ui/interface.js';
 import { discoveries } from './data/discoveries.js';
 import { earthSites, earthRegions } from './data/earth.js';
+import { Progress } from './core/progress.js';
+import { missions, awardStamps, stampCount } from './data/missions.js';
+import { icon } from './ui/icons.js';
 
 const app = document.querySelector('#app');
 const sound = new PlanetSoundEngine();
+const progress = new Progress();
+function checkMissions() {
+  const awarded = awardStamps(progress);
+  for (const mission of awarded) ui.queueToast(`${icon('stamp')} Mission complete: ${mission.title}! ${mission.stamp} stamp added to your journal.`);
+  ui.setStampCount(stampCount(progress), missions.length);
+}
 let engine, world, operation = new AbortController(), busy = true, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ui = new Interface(app, {
   destination: id => destination(id), poi: id => inspect(id), home: () => home(), back: () => back(),
@@ -16,6 +25,10 @@ const ui = new Interface(app, {
   audio: () => ui.setAudioMuted(sound.toggleMute()),
   earthControl: action => { if (!busy && world?.kind === 'earth' && !ui.activeDiscovery) world.navigateControl(action); },
   activity: id => runActivity(id),
+  journal: () => import('./ui/journal.js').then(module => module.journalActivity(ui, progress)),
+  track: (kind, id) => { progress.record(kind === 'surface' ? `surface:${id}` : id); checkMissions(); },
+  activityComplete: id => { progress.record(id); if (id.startsWith('wonder:')) progress.record('wonder-challenge'); checkMissions(); },
+  isLogged: id => progress.has(id),
   surfaceCloseup: () => { if (!busy && world?.kind === 'space' && world.visitingPlanet && !world.visitingSurface) surfaceCloseup(world.visitingPlanet); },
   wonderActivity: () => { if (!busy && world?.kind === 'wonder') runActivity(`wonder:${world.siteId}`); },
 });
@@ -33,8 +46,8 @@ async function runActivity(id) {
     const module = await import('./ui/activities.js');
     if (signal.aborted) return;
     if (id === 'gravity') module.gravityActivity(ui);
-    else if (id === 'solar') module.solarActivity(ui);
-    else module.impactActivity(ui);
+    else if (id === 'impact') module.impactActivity(ui);
+    else module.quizActivity(ui, id.startsWith('quiz:') ? id.slice(5) : id);
   } catch (error) { if (!signal.aborted) report(error); }
 }
 document.querySelector('#boot-status')?.remove();
@@ -365,6 +378,7 @@ async function inspect(id) {
         if (signal.aborted) { if (result.value) disposeScene(result.value.scene); return; }
         if (result.error) throw result.error;
         swap(result.value); ui.wonder(world.siteId);
+        progress.record(`site:${world.siteId}`); checkMissions();
         sound.setTarget('earth', { closeup: false });
         ui.setBusy(true, 'Wings folding. Boots deploying. Novi’s Earth explorer is ready!');
         world.novi.setMoving(true); const landed = world.overviewPose();
@@ -590,5 +604,6 @@ try {
   engine.onFrame = () => ui.project(engine);
   engine.onContextLost = () => { operation.abort(); ui.error('The graphics connection was interrupted. Reload to restart from space.'); };
   applyMotion();
+  checkMissions();
   await home(true);
 } catch (error) { report(error); }

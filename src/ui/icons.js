@@ -15,5 +15,9 @@ const paths = {
   sound: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/>',
   soundOff: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m21 9-6 6m0-6 6 6"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
+  journal: '<path d="M6 2.5h12.5v19H7a2.5 2.5 0 0 1-2.5-2.5v-14A2.5 2.5 0 0 1 6 2.5Z"/><path d="M4.5 19A2.5 2.5 0 0 1 7 16.5h11.5"/><path d="m12 6 1.1 2.3 2.5.4-1.8 1.7.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.7 2.5-.4Z"/>',
+  stamp: '<circle cx="12" cy="9.5" r="6.5"/><path d="m12 6.5 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3Z"/><path d="m8.8 14.6-1.8 6.4 5-2.4 5 2.4-1.8-6.4"/>',
+  check: '<path d="m4.5 12.5 5 5L20 6.5"/>',
+  pending: '<circle cx="12" cy="12" r="4"/>',
 };
 export const icon = (name, cls = '') => `<svg class="icon ${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.star}</svg>`;

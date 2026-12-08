@@ -36,6 +36,7 @@ export function wonderActivity(ui, siteId) {
       modal.querySelector('#wonder-feedback').textContent = 'Keep looking closely. Every landscape has a story.';
       const next = modal.querySelector('#wonder-next'); next.textContent = 'Play again';
       finished = true; solved = false;
+      ui.actions.activityComplete?.(`wonder:${siteId}`);
     }
   });
   draw();
