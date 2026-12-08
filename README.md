@@ -1,6 +1,6 @@
 # NoviVerse
 
-An interactive 3D Solar System & space exploration playground built with Three.js. Orbit the Sun, all eight planets, and Earth’s Moon, zoom into worlds with Novi your mini rocket co-pilot, explore Earth’s continents and wonders, and try hands-on Moon and Sun science activities. No accounts, saved progress, analytics, or backend.
+An interactive 3D Solar System & space exploration game built with Three.js. Orbit the Sun, all eight planets, and Earth’s Moon, zoom into worlds with Novi your mini rocket co-pilot, explore Earth’s continents and wonders, and try hands-on science labs and quizzes. Ten world missions turn exploration into a journey: discover sights, finish activities, and earn stamps in Novi’s mission journal, saved on your device only. No accounts, analytics, or backend.
 
 ## Current experience
 
@@ -9,6 +9,8 @@ An interactive 3D Solar System & space exploration playground built with Three.j
 - Procedural Web Audio API planetary soundscape engine generating unique low-frequency hums and atmospheric synth textures per world, with mute toggle.
 - Mini rocket character Novi with curved Bezier flight paths, inertial banking, tangential planetary orbit capture, and landing explorer transforms on Earth wonders.
 - Earth globe navigation (Asia: Merapi, Himalayas, Borneo), lunar crater/rock exploration with gravity & impact labs, and solar observatory discoveries.
+- Mission journal with ten world missions, goal checklists, and stamps, persisted in device-local storage (erase anytime from the journal).
+- Per-planet quizzes plus Sun, Moon and Earth wonder activities, all tracked toward mission stamps.
 - Keyboard-accessible camera/zoom/reset buttons, reduced motion toggle, native dialogs, and responsive desktop and mobile layouts.
 
 ## Development and publishing
@@ -45,6 +47,10 @@ Windows users can use `Start-NoviVerse.cmd`. Serve through HTTP; do not open the
 | `src/models/sun.js` | Solar plasma surface and billboard glare shader |
 | `src/core/engine.js` | Shared WebGL renderer, visibility-aware loop, picking, and tweens |
 | `src/core/soundscape.js` | Procedural Web Audio API planetary hum & synth soundscape engine |
+| `src/core/progress.js` | Device-local mission journal store (localStorage, defensive) |
+| `src/data/missions.js` | World mission definitions, goal status, and stamp awards |
+| `src/data/quizzes.js` | Sun and per-planet quiz content |
+| `src/ui/journal.js` | Mission journal modal: checklists, stamps, reset |
 | `public/textures/` | Local NASA Earth and Moon maps |
 | `public/wonders/` | Scenic Earth wonder illustrations |
 | `public/asset-manifest.json` | Origins, licenses, hashes, and byte sizes |

@@ -1,18 +1,15 @@
 import { fallTime, fallDistance, GRAVITY, impactEnergy } from '../core/math.js';
+import { quizzes } from '../data/quizzes.js';
 
-export const solarQuestions = [
-  { question: 'Why does a sunspot look dark?', choices: ['It is a deep hole.', 'It is cooler than its surroundings.', 'It has no light at all.'], answer: 1, explanation: 'Sunspots are still very hot. Their lower temperature makes them look darker beside the brighter photosphere.' },
-  { question: 'Which is hotter?', choices: ['The outer corona', 'The visible photosphere'], answer: 0, explanation: 'The photosphere is about 5,500 °C. The corona can reach about 2 million °C, even though it is farther from the core.' },
-  { question: 'What powers the Sun?', choices: ['Burning wood and oxygen', 'Electricity from the planets', 'Nuclear fusion in its core'], answer: 2, explanation: 'Fusion turns hydrogen into helium deep in the core and releases energy. The Sun is not a campfire.' },
-];
-
-export function solarActivity(ui) {
+export function quizActivity(ui, quizId) {
+  const quiz = quizzes[quizId];
+  if (!quiz) return;
   let index = 0, score = 0, answered = false;
-  ui.openModal(`<p class="eyebrow">NOVI’S MINI LAB · SUN DETECTIVE</p><h2 id="modal-title">What did you discover?</h2><div id="solar-question"></div>`);
+  ui.openModal(`<p class="eyebrow">${quiz.eyebrow}</p><h2 id="modal-title">${quiz.title}</h2><div id="solar-question"></div>`);
   const container = ui.elements.modal.querySelector('#solar-question');
   function draw() {
-    const q = solarQuestions[index]; answered = false;
-    container.innerHTML = `<p class="muted">Question ${index + 1} of ${solarQuestions.length}</p><h3 tabindex="-1">${q.question}</h3><div class="solar-choices">${q.choices.map((text, i) => `<button class="choice" data-answer="${i}">${text}</button>`).join('')}</div><p class="experiment-result" role="status" id="solar-result">Choose your answer. Every question has a clue in the solar discoveries.</p><button class="primary wide" id="solar-next" hidden>${index === solarQuestions.length - 1 ? 'See my discoveries' : 'Next question'}</button>`;
+    const q = quiz.questions[index]; answered = false;
+    container.innerHTML = `<p class="muted">Question ${index + 1} of ${quiz.questions.length}</p><h3 tabindex="-1">${q.question}</h3><div class="solar-choices">${q.choices.map((text, i) => `<button class="choice" data-answer="${i}">${text}</button>`).join('')}</div><p class="experiment-result" role="status" id="solar-result">Choose your answer. Every question has a clue in this world’s discoveries.</p><button class="primary wide" id="solar-next" hidden>${index === quiz.questions.length - 1 ? 'See my discoveries' : 'Next question'}</button>`;
     if (index > 0) container.querySelector('h3').focus();
     container.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
       if (answered) return; answered = true;
@@ -24,11 +21,12 @@ export function solarActivity(ui) {
     }));
     container.querySelector('#solar-next').addEventListener('click', () => {
       if (!answered) return;
-      if (++index < solarQuestions.length) draw();
+      if (++index < quiz.questions.length) draw();
       else {
-        container.innerHTML = `<h3 tabindex="-1">${score} of ${solarQuestions.length} discoveries!</h3><p>Hot sunspots, an even hotter corona, and fusion deep inside. There is always more to investigate.</p><button class="primary wide" id="solar-retry">Explore the questions again</button><p><a href="https://science.nasa.gov/sun/facts/" target="_blank" rel="noopener noreferrer">Explore the Sun with NASA</a></p>`;
+        container.innerHTML = `<h3 tabindex="-1">${score} of ${quiz.questions.length} discoveries!</h3><p>${quiz.outro}</p><button class="primary wide" id="solar-retry">Explore the questions again</button><p><a href="${quiz.link[1]}" target="_blank" rel="noopener noreferrer">${quiz.link[0]}</a></p>`;
         container.querySelector('h3').focus();
         container.querySelector('#solar-retry').addEventListener('click', () => { index = 0; score = 0; draw(); });
+        ui.actions.activityComplete?.(quiz.progressId ?? quiz.id, { score, total: quiz.questions.length });
       }
     });
   }
@@ -77,6 +75,7 @@ export function gravityActivity(ui) {
       else {
         running = false; button.disabled = false; button.textContent = 'Drop again'; updateTimes();
         modal.querySelector('#drop-result').textContent = `Each pair lands together! The Moon pair takes ${(fallTime(height, GRAVITY.moon) / fallTime(height, GRAVITY.earth)).toFixed(2)}× as long as the Earth pair. Mass doesn’t change ideal free-fall time.`;
+        ui.actions.activityComplete?.('gravity');
       }
     }
     raf = requestAnimationFrame(frame);
@@ -108,6 +107,7 @@ export function impactActivity(ui) {
     stage.style.setProperty('--impact-size', String(0.7 + speed / 25));
     timer = setTimeout(() => stage.classList.add('impacted'), 30);
     modal.querySelector('#impact-result').textContent = `${speed} km/s releases ${impactEnergy(1000, speed * 1000) / 1e9} GJ, ${(speed / 5) ** 2}× the energy of the 5 km/s impact. More energy can excavate more material.`;
+    ui.actions.activityComplete?.('impact');
   });
   ui.cleanupModal = () => clearTimeout(timer);
 }

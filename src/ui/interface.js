@@ -15,6 +15,7 @@ export class Interface {
           <span id="location-chip" class="location-chip">SOLAR SYSTEM</span>
           <button class="tool" data-action="audio" aria-label="Mute ambient sound" aria-pressed="false" title="Ambient planet sound">${icon('sound')}</button>
           <button class="tool" data-action="motion" aria-label="Reduce motion" aria-pressed="false" title="Reduce motion">${icon('motion')}</button>
+          <button class="tool journal-tool" data-action="journal" aria-label="Open mission journal" title="Mission journal">${icon('journal')}<span class="stamp-badge" id="stamp-badge" hidden></span></button>
           <button class="tool" data-action="about" aria-label="About the science">${icon('info')}</button>
           <button class="tool" data-action="home" aria-label="Return to space">${icon('home')}</button>
         </nav>
@@ -63,6 +64,7 @@ export class Interface {
       <aside id="discovery" class="discovery" aria-label="Science discovery" hidden></aside>
       <footer class="field-note" id="field-note">A playful universe. Real science. <span>Sizes & distances are not to scale.</span></footer>
       <div id="travel" class="travel" hidden><div class="travel-line"></div><span class="eyebrow">NOVI IS ON THE WAY</span><p id="travel-text" role="status">Getting our spacecraft ready…</p><small>Home is always available to return to space.</small></div>
+      <div id="toast" class="toast" role="status" hidden></div>
       <div id="status" class="sr-only" role="status" aria-live="polite"></div>
       <dialog id="modal" aria-labelledby="modal-title"><button class="close tool" data-action="close-modal" aria-label="Close dialog">${icon('close')}</button><div id="modal-body"></div></dialog>
     `);
@@ -82,6 +84,7 @@ export class Interface {
       if (action === 'surface-closeup') actions.surfaceCloseup?.();
       if (action === 'wonder-challenge') actions.wonderActivity?.();
       if (action === 'close-modal') this.closeModal();
+      if (action === 'journal') actions.journal?.();
       if (action === 'about') this.about();
       if (action === 'motion') actions.motion();
       if (action === 'audio') actions.audio?.();
@@ -98,6 +101,22 @@ export class Interface {
     button.innerHTML = icon(muted ? 'soundOff' : 'sound');
   }
   status(text) { this.elements.status.textContent = text; }
+  toast(text) {
+    const toast = this.elements.toast;
+    toast.innerHTML = text;
+    toast.hidden = false;
+    toast.classList.add('show');
+    this.status(text.replace(/<[^>]*>/g, ''));
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { toast.classList.remove('show'); toast.hidden = true; }, 4200);
+  }
+  setStampCount(count, total) {
+    const badge = this.elements['stamp-badge'];
+    badge.hidden = !count;
+    badge.textContent = `${count}`;
+    const button = document.querySelector('[data-action="journal"]');
+    button.setAttribute('aria-label', `Open mission journal, ${count} of ${total} mission stamps earned`);
+  }
   setBusy(busy, text = '') {
     this.busy = busy; this.elements.travel.hidden = !busy;
     if (text) { this.elements['travel-text'].textContent = text; this.status(text); }
@@ -154,6 +173,7 @@ export class Interface {
       <p class="eyebrow">${d.category}</p><h2 tabindex="-1">${d.title}</h2>
       <div class="stats">${d.stats.map(([value, label]) => `<div><strong>${value}</strong><small>${label}</small></div>`).join('')}</div>
       <p>${d.explanation}</p><div class="wonder"><span>${icon('star')} DID YOU KNOW?</span><p>${d.fact}</p></div>
+      ${this.actions.isLogged?.(id) ? `<p class="logged">${icon('check')} Logged in your mission journal</p>` : ''}
       ${d.surface ? `<button class="primary activity-button" data-action="surface-closeup">${icon('planet')} View surface close-up</button><p class="surface-hint">Or tap ${d.title} again to zoom in closer.</p>` : ''}
       ${d.activity ? `<button class="primary activity-button" data-action="activity">${icon('lab')}${d.activityTitle}</button>` : d === discoveries.earth ? '<span class="expansion">MORE ENVIRONMENTS · FUTURE EXPANSION</span>' : ''}
       <details><summary>A closer look</summary><p>${d.detail}</p></details>
@@ -163,6 +183,7 @@ export class Interface {
     document.body.classList.add('discovering');
     this.elements.discovery.querySelector('h2').focus({ preventScroll: true });
     this.status(`Discovered ${d.title}.`);
+    this.actions.track?.('discovery', id);
   }
   showSurfaceCloseup(id) {
     const d = discoveries[id];
@@ -181,6 +202,7 @@ export class Interface {
     document.body.classList.add('discovering');
     this.elements.discovery.querySelector('h2').focus({ preventScroll: true });
     this.status(`Viewing ${d.title} surface close-up.`);
+    this.actions.track?.('surface', id);
   }
   hideDiscovery() {
     this.activeDiscovery = null;
@@ -201,10 +223,10 @@ export class Interface {
       <p>Novi is an original fictional explorer. The transforming spacecraft, scanner, short journeys, and gravity lab equipment are imagined. A real lunar hover vehicle would need thrust: there is almost no air for wings or fans to push against.</p>
       <p>Our crater names and catalog measurements come from the USGS / IAU Gazetteer. The local terrain is an artistic diorama, not surveyed topography. Craters are compressed in scale and spacing, and rock models represent real rock types rather than known specimens at these positions.</p>
       <p>The Earth and Moon use credited NASA maps. Lighting, speeds, sizes, and distances are arranged for exploration. The Sun is a stylized illustration. No NASA endorsement is implied.</p>
-      <p>Tap a world or a glowing node to discover its name and science. Novi navigates automatically. Back returns to the overview; Home returns to space. All destinations are open from the beginning. Nothing is saved.</p>
+      <p>Tap a world or a glowing node to discover its name and science. Novi navigates automatically. Back returns to the overview; Home returns to space. All destinations are open from the beginning. Your mission journal saves on this device only, and you can erase it from the journal at any time.</p>
       <h3>Art & imagery credits</h3><p>Earth: NASA Earth Observatory, Blue Marble Next Generation (July 2004), Reto Stöckli. Moon: NASA / GSFC / Arizona State University, LRO CGI Moon Kit, Ernie Wright. Novi, equipment, terrain and interface are original code-authored artwork.</p>
       <p><a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" target="_blank" rel="noopener noreferrer">NASA media usage guidelines</a> · <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener noreferrer">Moon map credits</a></p>
-      <p class="muted">Explore all eight planets in the solar system overview, then dive deeper into the Sun’s solar observatory, the Moon’s Tycho diorama, and Earth’s turnable globe with three illustrated Asia locations featuring an animated 3D walking explorer, feature discoveries and challenges. Other continents and planetary landings remain planned. Solar plasma, glare, rings, and planetary cloud textures (except NASA’s Earth and Moon maps) are authored illustrations, not live imagery or a physical ephemeris. No accounts, analytics, storage, or backend services.</p>`);
+      <p class="muted">Explore all eight planets in the solar system overview, then dive deeper into the Sun’s solar observatory, the Moon’s Tycho diorama, and Earth’s turnable globe with three illustrated Asia locations featuring an animated 3D walking explorer, feature discoveries and challenges. Other continents and planetary landings remain planned. Solar plasma, glare, rings, and planetary cloud textures (except NASA’s Earth and Moon maps) are authored illustrations, not live imagery or a physical ephemeris. No accounts, analytics, or backend services. The mission journal uses this device’s local storage only.</p>`);
   }
   error(message) {
     this.setBusy(false); this.openModal(`<p class="eyebrow">A LITTLE SPACE WEATHER</p><h2 id="modal-title">We couldn’t draw this world.</h2><p>${message}</p><p>Try reloading in a browser with WebGL2 enabled. If a texture failed to load, check that the textures folder is served with the site.</p><button class="primary" onclick="location.reload()">Try again</button><p><a href="https://science.nasa.gov/moon/">Explore Moon science at NASA</a></p>`);
