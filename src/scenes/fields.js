@@ -50,7 +50,7 @@ function buildGround(config, id, random) {
     if (config.terrain === 'clouds') {
       // Banded deck: latitude stripes with a slow wobble, plus soft noise.
       const band = Math.sin(z * 0.42 + Math.sin(x * 0.11) * 1.3);
-      shade = config.base + band * 0.07 + height * 0.12 + random() * 0.04;
+      shade = config.base + band * 0.13 + height * 0.2 + random() * 0.04;
     } else {
       shade = config.base + Math.max(-0.13, height * 0.08) + random() * 0.05;
       if (config.raysAt) {
@@ -155,7 +155,7 @@ export async function createField(engine, id) {
   }
   if (config.rings) {
     const r = config.rings;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r.inner, r.outer, 96, 1), new THREE.MeshBasicMaterial({ color: '#efe3c2', transparent: true, opacity: r.faint ? 0.16 : 0.4, side: THREE.DoubleSide, fog: false, depthWrite: false }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r.inner, r.outer, 96, 1), new THREE.MeshBasicMaterial({ color: '#efe3c2', transparent: true, opacity: r.faint ? 0.3 : 0.55, side: THREE.DoubleSide, fog: false, depthWrite: false }));
     ring.position.set(4, r.y, r.z); ring.rotation.x = Math.PI / 2 + r.tilt; scene.add(ring);
     if (r.gap) {
       const gap = new THREE.Mesh(new THREE.RingGeometry(r.inner + (r.outer - r.inner) * 0.62, r.inner + (r.outer - r.inner) * 0.74, 96, 1), new THREE.MeshBasicMaterial({ color: '#4a3a26', transparent: true, opacity: 0.5, side: THREE.DoubleSide, fog: false, depthWrite: false }));
@@ -165,12 +165,12 @@ export async function createField(engine, id) {
   if (config.stormAt) {
     // A dark storm oval baked onto the deck beneath the hover prop.
     const [sx, sz] = config.stormAt;
-    const patch = new THREE.Mesh(new THREE.CircleGeometry(4.6, 36), new THREE.MeshBasicMaterial({ color: config.stormColor, transparent: true, opacity: 0.35, depthWrite: false }));
+    const patch = new THREE.Mesh(new THREE.CircleGeometry(4.6, 36), new THREE.MeshBasicMaterial({ color: config.stormColor, transparent: true, opacity: 0.5, depthWrite: false }));
     patch.rotation.x = -Math.PI / 2; patch.scale.set(1.5, 1, 1); patch.position.set(sx, fieldTerrainHeight(id, sx, sz) + 0.12, sz); scene.add(patch);
   }
   // Drifting cloud wisps (or wind-racing cirrus on Neptune) keep the deck alive.
   if (config.wisps || config.cirrus) {
-    const mat = new THREE.MeshBasicMaterial({ color: config.wisps || '#eef4fa', transparent: true, opacity: 0.16, depthWrite: false });
+    const mat = new THREE.MeshBasicMaterial({ color: config.wisps || '#eef4fa', transparent: true, opacity: 0.3, depthWrite: false });
     const wisps = [];
     for (let j = 0; j < 5; j++) {
       const w = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 6 + j * 1.5, 3, 8), mat);
