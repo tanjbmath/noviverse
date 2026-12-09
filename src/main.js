@@ -4,7 +4,7 @@ import { Engine } from './core/engine.js';
 import { disposeScene } from './core/dispose.js';
 import { PlanetSoundEngine } from './core/soundscape.js';
 import { Interface } from './ui/interface.js';
-import { discoveries } from './data/discoveries.js';
+import { discoveries, LANDABLE_WORLDS } from './data/discoveries.js';
 import { earthSites, earthRegions } from './data/earth.js';
 import { Progress } from './core/progress.js';
 import { missions, awardStamps, stampCount } from './data/missions.js';
@@ -159,7 +159,7 @@ async function home(initial = false) {
         const climb = t * (0.35 + 0.65 * t);
         world.novi.root.position.copy(from).add(new THREE.Vector3(0, climb * 12, -climb * 5));
         world.novi.root.quaternion.copy(qFrom).slerp(qClimb, THREE.MathUtils.smoothstep(t, 0, 0.55));
-        if (world.kind === 'moon' || world.kind === 'mars') world.novi.setTransform(1 - t);
+        if (world.kind === 'moon' || FIELD_KINDS.has(world.kind)) world.novi.setTransform(1 - t);
         if (world.kind === 'wonder') world.novi.setEarthMode(earthMode * (1 - t));
       }, signal);
     }
@@ -171,16 +171,21 @@ async function home(initial = false) {
 }
 
 const SOLAR_PLANET_IDS = new Set(['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']);
-// Worlds with a ground-level field scene reached from the surface close-up. Mars is first.
-const LANDABLE_SURFACES = new Set(['mars']);
+// Worlds with a ground-level (or cloud-deck) field scene reached from the surface close-up.
+const LANDABLE_SURFACES = new Set(LANDABLE_WORLDS);
+const FIELD_KINDS = new Set(LANDABLE_WORLDS);
 
 async function touchDown(id) {
   if (busy || world?.kind !== 'space' || world.visitingPlanet !== id || !world.visitingSurface || !LANDABLE_SURFACES.has(id)) return;
-  const signal = begin(`Touching down on ${discoveries[id].title}. Engines to full…`);
+  const gasGiant = ['jupiter', 'saturn', 'uranus', 'neptune'].includes(id);
+  const signal = begin(gasGiant ? `Diving into the clouds of ${discoveries[id].title}. Engines to full…` : `Touching down on ${discoveries[id].title}. Engines to full…`);
   sound.unlock();
   sound.setTarget(id, { closeup: true });
   try {
-    const nextPromise = import('./scenes/mars.js').then(m => m.createMars(engine)).then(value => ({ value }), error => ({ error }));
+    const nextPromise = (id === 'mars'
+      ? import('./scenes/mars.js').then(m => m.createMars(engine))
+      : import('./scenes/fields.js').then(m => m.createField(engine, id))
+    ).then(value => ({ value }), error => ({ error }));
     const planet = world.planets[id];
     const center = planet.mesh.position.clone();
     const r = planet.radius * (planet.mesh.scale.x || 1);
@@ -213,7 +218,7 @@ async function touchDown(id) {
     if (signal.aborted) { if (result.value) disposeScene(result.value.scene); return; }
     if (result.error) throw result.error;
     swap(result.value); world.novi.resetMotion?.();
-    ui.setBusy(true, 'Engines pivoting. Wings folding. Hello, Martian hovercraft!');
+    ui.setBusy(true, `Engines pivoting. Wings folding. Hello, ${discoveries[id].title} hovercraft!`);
     world.novi.setMoving(true);
     const ground = world.terrainHeight(0, 9) + 1.1;
     await engine.animate(duration(2.3), t => {
@@ -225,7 +230,7 @@ async function touchDown(id) {
     if (signal.aborted) return;
     world.novi.root.rotation.set(0, -0.5, 0);
     settle();
-    ui.status('Welcome to the surface of Mars. Tap the crater, boulder, river valley or dust ripples to look closer. Novi’s hovercraft is fictional.');
+    ui.status(result.value.arrival || 'Welcome to the surface of Mars. Tap the crater, boulder, river valley or dust ripples to look closer. Novi’s hovercraft is fictional.');
   } catch (error) { if (!signal.aborted) report(error); }
 }
 
@@ -456,7 +461,7 @@ async function inspect(id) {
     } catch (error) { if (!signal.aborted) report(error); }
     return;
   }
-  if (busy || !['moon', 'mars', 'sun'].includes(world?.kind) || !world.labels.some(label => label.id === id)) return;
+  if (busy || !(world?.kind === 'moon' || world?.kind === 'sun' || FIELD_KINDS.has(world?.kind)) || !world.labels.some(label => label.id === id)) return;
   const signal = begin(`Novi is heading to ${discoveries[id].title}…`);
   sound.setTarget(world.kind, { closeup: true });
   world.visiting = true; world.novi.setMoving(true);
@@ -478,7 +483,7 @@ async function inspect(id) {
     if (signal.aborted) return;
     settle(); world.novi.setScanning(true); ui.showDiscovery(id); return;
   }
-  const large = id === 'tycho' || id === 'gale';
+  const large = ['tycho', 'gale', 'caloris', 'maatMons', 'redSpot', 'saturnRings', 'uranusTilt', 'neptuneWinds'].includes(id);
   const data = discoveries[id], target = new THREE.Vector3(...data.stop), from = world.novi.root.position.clone();
   target.y = world.terrainHeight(target.x, target.z) + 1;
   const center = new THREE.Vector3(...data.position); center.y = world.terrainHeight(center.x, center.z);
@@ -651,7 +656,7 @@ async function back() {
     } catch (error) { if (!signal.aborted) report(error); }
     return;
   }
-  if (!['moon', 'mars'].includes(world?.kind)) { await home(); return; }
+  if (!(world?.kind === 'moon' || FIELD_KINDS.has(world?.kind))) { await home(); return; }
   const signal = begin('Pulling back for a little perspective…');
   sound.setTarget(world.kind, { closeup: false });
   const destination = world.overviewPosition();
