@@ -195,11 +195,21 @@ async function touchDown(id) {
     // Dive from the close-up orbit straight toward the ground below Novi.
     const down = shipFrom.clone().sub(center).normalize();
     const camFrom = engine.camera.position.clone(), lookFrom = engine.look.clone();
-    const camTo = center.clone().addScaledVector(down, r * 1.05);
-    const lookTo = center.clone().addScaledVector(down, r * 0.5);
+    // Swing the camera around the globe on a great-circle arc instead of a straight line.
+    // A straight lerp to Novi's side cuts through (or inside) the planet whenever Novi is
+    // on the far half of its orbit: the camera enters the sphere, its faces cull away and
+    // the view turns to empty space before the field site loads.
+    const camDirFrom = camFrom.clone().sub(center);
+    const camRadFrom = Math.max(camDirFrom.length(), r * 1.02);
+    camDirFrom.normalize();
+    const camArc = new THREE.Quaternion().setFromUnitVectors(camDirFrom, down);
+    const camRadTo = r + Math.max(r * 0.07, 0.16); // land just above the surface, clear of the near plane
+    const lookTo = center.clone().addScaledVector(down, r * 0.94); // frame the ground rushing up below Novi
     const shipTo = center.clone().addScaledVector(down, r * 1.1);
     const startDir = (world.currentVisitPose?.()?.tangent || new THREE.Vector3(0, 0, 1).applyQuaternion(qFrom)).clone().normalize();
     const curve = makeFlightCurve(shipFrom, shipTo, startDir, down.clone().negate(), 0.02);
+    const camSwing = new THREE.Quaternion();
+    const camDirNow = new THREE.Vector3();
     world.novi.setMoving(true);
     await engine.animate(duration(1.5), (t, rawT) => {
       const u = cruiseProgress(rawT ?? t, 0.3);
@@ -210,7 +220,8 @@ async function touchDown(id) {
         endBlendStart: 0.7,
         bankGain: 1.8,
       }, u);
-      engine.camera.position.lerpVectors(camFrom, camTo, t);
+      camDirNow.copy(camDirFrom).applyQuaternion(camSwing.identity().slerp(camArc, t));
+      engine.camera.position.copy(center).addScaledVector(camDirNow, camRadFrom + (camRadTo - camRadFrom) * t);
       engine.look.lerpVectors(lookFrom, lookTo, t);
     }, signal);
     if (signal.aborted) return;
