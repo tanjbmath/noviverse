@@ -4,6 +4,17 @@ import { earthRegions } from '../data/earth.js';
 import { discoveries, sources } from '../data/discoveries.js';
 import { wonders } from '../data/wonders.js';
 
+// Presentation text for each world's ground-level (or cloud-deck) field site.
+const FIELD_META = {
+  mercury: { title: 'Hello, Mercury.', copy: 'Tap a glowing node.<br>Craters, cliffs and shadowed ice.', chip: 'MERCURY · SURFACE FIELD SITE', note: 'Artistic Mercury diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Features are representative.</span>', overview: 'Mercury overview', landLabel: 'Touch down on Mercury', landHint: 'Or tap Mercury once more to land. Explore the basin, the great cliff and the shadowed ice.' },
+  venus: { title: 'Hello, Venus.', copy: 'Tap a glowing node.<br>Volcanic plains under a yellow sky.', chip: 'VENUS · SURFACE FIELD SITE', note: 'Artistic Venus diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Features are representative.</span>', overview: 'Venus overview', landLabel: 'Touch down on Venus', landHint: 'Or tap Venus once more to land. Walk the volcanic plains under a crushing yellow sky.' },
+  mars: { title: 'Hello, Mars.', copy: 'Tap a glowing node.<br>Craters, rocks and dust up close.', chip: 'MARS · SURFACE FIELD SITE', note: 'Artistic Mars diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>', overview: 'Mars overview', landLabel: 'Touch down on Mars', landHint: 'Or tap Mars once more to land. Walk the crater floor, rocks and dust.' },
+  jupiter: { title: 'Hello, Jupiter.', copy: 'Tap a glowing node.<br>A storm wider than Earth. No ground below.', chip: 'JUPITER · CLOUD-DECK HOVER', note: 'Artistic Jupiter cloud diorama · No solid surface; Novi’s hover is fictional. <span>Clouds & storm are stylized.</span>', overview: 'Jupiter overview', landLabel: 'Dive into Jupiter’s clouds', landHint: 'Or tap Jupiter once more to dive in. Hover beside the Great Red Spot.' },
+  saturn: { title: 'Hello, Saturn.', copy: 'Tap a glowing node.<br>Golden clouds, rings overhead. No ground below.', chip: 'SATURN · CLOUD-DECK HOVER', note: 'Artistic Saturn cloud diorama · No solid surface; Novi’s hover is fictional. <span>Clouds & rings are stylized.</span>', overview: 'Saturn overview', landLabel: 'Dive into Saturn’s clouds', landHint: 'Or tap Saturn once more to dive in. Hover under the rings.' },
+  uranus: { title: 'Hello, Uranus.', copy: 'Tap a glowing node.<br>A sideways world of cyan haze. No ground below.', chip: 'URANUS · CLOUD-DECK HOVER', note: 'Artistic Uranus cloud diorama · No solid surface; Novi’s hover is fictional. <span>Haze & rings are stylized.</span>', overview: 'Uranus overview', landLabel: 'Dive into Uranus’s clouds', landHint: 'Or tap Uranus once more to dive in. A sideways world of cyan haze.' },
+  neptune: { title: 'Hello, Neptune.', copy: 'Tap a glowing node.<br>The windiest world. No ground below.', chip: 'NEPTUNE · CLOUD-DECK HOVER', note: 'Artistic Neptune cloud diorama · No solid surface; Novi’s hover is fictional. <span>Clouds & storms are stylized.</span>', overview: 'Neptune overview', landLabel: 'Dive into Neptune’s clouds', landHint: 'Or tap Neptune once more to dive in. Feel the fastest winds in the solar system.' },
+};
+
 export class Interface {
   constructor(app, actions) {
     this.actions = actions;
@@ -41,8 +52,8 @@ export class Interface {
       <section class="moon-intro mars-intro" id="mars-intro" hidden>
         <button class="text-button" data-action="home">${icon('back')} Back to space</button>
         <p class="eyebrow">PLANETARY FIELD TRIP</p>
-        <h1>Hello, Mars.</h1>
-        <p>Tap a glowing node.<br>Craters, rocks and dust up close.</p>
+        <h1 id="field-title">Hello, Mars.</h1>
+        <p id="field-copy">Tap a glowing node.<br>Craters, rocks and dust up close.</p>
       </section>
       <section class="moon-intro earth-intro" id="earth-intro" hidden>
         <button class="text-button" data-action="back" id="earth-back">${icon('back')} Back to space</button>
@@ -140,13 +151,18 @@ export class Interface {
     this.elements['space-intro'].hidden = kind !== 'space';
     this.elements['moon-intro'].hidden = kind !== 'moon';
     this.elements['sun-intro'].hidden = kind !== 'sun';
-    this.elements['mars-intro'].hidden = kind !== 'mars';
+    const field = FIELD_META[kind];
+    this.elements['mars-intro'].hidden = !field;
+    if (field) {
+      this.elements['field-title'].textContent = field.title;
+      this.elements['field-copy'].innerHTML = field.copy;
+    }
     this.elements['earth-intro'].hidden = kind !== 'earth';
     this.elements['wonder-intro'].hidden = kind !== 'wonder';
     this.elements['earth-controls'].hidden = kind !== 'earth';
     this.elements['novi-message'].hidden = kind !== 'space';
-    this.elements['location-chip'].textContent = kind === 'space' ? 'SOLAR SYSTEM' : kind === 'sun' ? 'SUN · SOLAR OBSERVATORY' : kind === 'earth' ? 'EARTH · GLOBE EXPLORER' : kind === 'mars' ? 'MARS · SURFACE FIELD SITE' : 'MOON · TYCHO REGION';
-    this.elements['field-note'].innerHTML = kind === 'space' ? 'Our solar system · Real NASA science. <span>Sizes, speeds & orbital distances are not to scale.</span>' : kind === 'sun' ? 'Illustrated solar view · Colors & activity are artistic. <span>Novi’s viewing position is fictional. Never look directly at the real Sun.</span>' : kind === 'earth' ? 'NASA Earth imagery · Turn the globe to see the continents. <span>Asia is our first discovery region. Imagery is a historical composite.</span>' : kind === 'mars' ? 'Artistic Mars diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>' : 'Artistic Tycho diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>';
+    this.elements['location-chip'].textContent = kind === 'space' ? 'SOLAR SYSTEM' : kind === 'sun' ? 'SUN · SOLAR OBSERVATORY' : kind === 'earth' ? 'EARTH · GLOBE EXPLORER' : field ? field.chip : 'MOON · TYCHO REGION';
+    this.elements['field-note'].innerHTML = kind === 'space' ? 'Our solar system · Real NASA science. <span>Sizes, speeds & orbital distances are not to scale.</span>' : kind === 'sun' ? 'Illustrated solar view · Colors & activity are artistic. <span>Novi’s viewing position is fictional. Never look directly at the real Sun.</span>' : kind === 'earth' ? 'NASA Earth imagery · Turn the globe to see the continents. <span>Asia is our first discovery region. Imagery is a historical composite.</span>' : field ? field.note : 'Artistic Tycho diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>';
     this.labels = labels;
     this.elements.labels.innerHTML = labels.map(label => `<button class="explore-node" aria-label="Explore ${label.text}" data-${kind === 'space' ? 'destination' : 'poi'}="${label.id}"><span class="target-dot" aria-hidden="true"></span></button>`).join('');
     this.labelButtons = [...this.elements.labels.children];
@@ -188,7 +204,7 @@ export class Interface {
       ${d.activity ? `<button class="primary activity-button" data-action="activity">${icon('lab')}${d.activityTitle}</button>` : d === discoveries.earth ? '<span class="expansion">MORE ENVIRONMENTS · FUTURE EXPANSION</span>' : ''}
       <details><summary>A closer look</summary><p>${d.detail}</p></details>
       <details><summary>Science sources</summary><ul>${d.sourceIds.map(id => `<li><a href="${sources[id][1]}" target="_blank" rel="noopener noreferrer">${sources[id][0]}</a></li>`).join('')}</ul><small>Checked 27 November 2026</small></details>
-      <button class="text-button" data-action="back">${icon('back')}${this.kind === 'moon' ? 'Lunar overview' : this.kind === 'mars' ? 'Mars overview' : this.kind === 'sun' ? 'Solar overview' : this.kind === 'wonder' ? 'Back to the lookout' : this.kind === 'earth' ? `${earthRegions[this.earthRegionId]?.title || 'Earth'} overview` : 'Back to space'}</button>`;
+      <button class="text-button" data-action="back">${icon('back')}${this.kind === 'moon' ? 'Lunar overview' : FIELD_META[this.kind] ? FIELD_META[this.kind].overview : this.kind === 'sun' ? 'Solar overview' : this.kind === 'wonder' ? 'Back to the lookout' : this.kind === 'earth' ? `${earthRegions[this.earthRegionId]?.title || 'Earth'} overview` : 'Back to space'}</button>`;
     this.elements.discovery.hidden = false;
     document.body.classList.add('discovering');
     this.elements.discovery.querySelector('h2').focus({ preventScroll: true });
@@ -206,7 +222,7 @@ export class Interface {
       <p class="eyebrow">${d.title.toUpperCase()} · SURFACE CLOSE-UP</p><h2 tabindex="-1">${surface.heading}</h2>
       <div class="stats">${surface.stats.map(([value, label]) => `<div><strong>${value}</strong><small>${label}</small></div>`).join('')}</div>
       <p>${surface.explanation}</p><div class="wonder"><span>${icon('star')} WHAT YOU SEE</span><p>${surface.clues}</p></div>
-      ${id === 'mars' ? `<button class="primary activity-button" data-action="land">${icon('crater')} Touch down on ${d.title}</button><p class="surface-hint">Or tap ${d.title} once more to land. Walk the crater floor, rocks and dust.</p>` : ''}
+      ${FIELD_META[id] ? `<button class="primary activity-button" data-action="land">${icon('crater')} ${FIELD_META[id].landLabel}</button><p class="surface-hint">${FIELD_META[id].landHint}</p>` : ''}
       <details><summary>Science sources</summary><ul>${d.sourceIds.map(sid => `<li><a href="${sources[sid][1]}" target="_blank" rel="noopener noreferrer">${sources[sid][0]}</a></li>`).join('')}</ul><small>Checked 27 November 2026</small></details>
       <button class="text-button" data-action="back">${icon('back')}Back to ${d.title} orbit</button>`;
     this.elements.discovery.hidden = false;
@@ -243,7 +259,7 @@ export class Interface {
       <p>Tap a world or a glowing node to discover its name and science. Novi navigates automatically. Back returns to the overview; Home returns to space. All destinations are open from the beginning. Your mission journal saves on this device only, and you can erase it from the journal at any time.</p>
       <h3>Art & imagery credits</h3><p>Earth: NASA Earth Observatory, Blue Marble Next Generation (July 2004), Reto Stöckli. Moon: NASA / GSFC / Arizona State University, LRO CGI Moon Kit, Ernie Wright. Novi, equipment, terrain and interface are original code-authored artwork.</p>
       <p><a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" target="_blank" rel="noopener noreferrer">NASA media usage guidelines</a> · <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener noreferrer">Moon map credits</a></p>
-      <p class="muted">Explore all eight planets in the solar system overview, then dive deeper into the Sun’s solar observatory, the Moon’s Tycho diorama, and Earth’s turnable globe with three illustrated Asia locations featuring an animated 3D walking explorer, feature discoveries and challenges. Other continents and planetary landings remain planned. Solar plasma, glare, rings, and planetary cloud textures (except NASA’s Earth and Moon maps) are authored illustrations, not live imagery or a physical ephemeris. No accounts, analytics, or backend services. The mission journal uses this device’s local storage only.</p>`);
+      <p class="muted">Explore all eight planets in the solar system overview, then dive deeper into the Sun’s solar observatory, the Moon’s Tycho diorama, and Earth’s turnable globe with three illustrated Asia locations featuring an animated 3D walking explorer, feature discoveries and challenges. Every planet now has a touch-down (or cloud-dive) field site; other continents remain planned. Solar plasma, glare, rings, and planetary cloud textures (except NASA’s Earth and Moon maps) are authored illustrations, not live imagery or a physical ephemeris. No accounts, analytics, or backend services. The mission journal uses this device’s local storage only.</p>`);
   }
   error(message) {
     this.setBusy(false); this.openModal(`<p class="eyebrow">A LITTLE SPACE WEATHER</p><h2 id="modal-title">We couldn’t draw this world.</h2><p>${message}</p><p>Try reloading in a browser with WebGL2 enabled. If a texture failed to load, check that the textures folder is served with the site.</p><button class="primary" onclick="location.reload()">Try again</button><p><a href="https://science.nasa.gov/moon/">Explore Moon science at NASA</a></p>`);
