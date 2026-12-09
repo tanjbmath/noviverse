@@ -31,6 +31,7 @@ const ui = new Interface(app, {
   activityComplete: id => { progress.record(id); if (id.startsWith('wonder:')) progress.record('wonder-challenge'); checkMissions(); },
   isLogged: id => progress.has(id),
   surfaceCloseup: () => { if (!busy && world?.kind === 'space' && world.visitingPlanet && !world.visitingSurface) surfaceCloseup(world.visitingPlanet); },
+  land: () => { if (!busy && world?.kind === 'space' && world.visitingPlanet && world.visitingSurface) touchDown(world.visitingPlanet); },
   wonderActivity: () => { if (!busy && world?.kind === 'wonder') runActivity(`wonder:${world.siteId}`); },
 });
 addEventListener('pointerdown', () => sound.unlock(), { passive: true });
@@ -158,7 +159,7 @@ async function home(initial = false) {
         const climb = t * (0.35 + 0.65 * t);
         world.novi.root.position.copy(from).add(new THREE.Vector3(0, climb * 12, -climb * 5));
         world.novi.root.quaternion.copy(qFrom).slerp(qClimb, THREE.MathUtils.smoothstep(t, 0, 0.55));
-        if (world.kind === 'moon') world.novi.setTransform(1 - t);
+        if (world.kind === 'moon' || world.kind === 'mars') world.novi.setTransform(1 - t);
         if (world.kind === 'wonder') world.novi.setEarthMode(earthMode * (1 - t));
       }, signal);
     }
@@ -170,6 +171,63 @@ async function home(initial = false) {
 }
 
 const SOLAR_PLANET_IDS = new Set(['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']);
+// Worlds with a ground-level field scene reached from the surface close-up. Mars is first.
+const LANDABLE_SURFACES = new Set(['mars']);
+
+async function touchDown(id) {
+  if (busy || world?.kind !== 'space' || world.visitingPlanet !== id || !world.visitingSurface || !LANDABLE_SURFACES.has(id)) return;
+  const signal = begin(`Touching down on ${discoveries[id].title}. Engines to full…`);
+  sound.unlock();
+  sound.setTarget(id, { closeup: true });
+  try {
+    const nextPromise = import('./scenes/mars.js').then(m => m.createMars(engine)).then(value => ({ value }), error => ({ error }));
+    const planet = world.planets[id];
+    const center = planet.mesh.position.clone();
+    const r = planet.radius * (planet.mesh.scale.x || 1);
+    const shipFrom = world.novi.root.position.clone();
+    const qFrom = world.novi.root.quaternion.clone();
+    const scaleFrom = world.novi.root.scale.x;
+    // Dive from the close-up orbit straight toward the ground below Novi.
+    const down = shipFrom.clone().sub(center).normalize();
+    const camFrom = engine.camera.position.clone(), lookFrom = engine.look.clone();
+    const camTo = center.clone().addScaledVector(down, r * 1.05);
+    const lookTo = center.clone().addScaledVector(down, r * 0.5);
+    const shipTo = center.clone().addScaledVector(down, r * 1.1);
+    const startDir = (world.currentVisitPose?.()?.tangent || new THREE.Vector3(0, 0, 1).applyQuaternion(qFrom)).clone().normalize();
+    const curve = makeFlightCurve(shipFrom, shipTo, startDir, down.clone().negate(), 0.02);
+    world.novi.setMoving(true);
+    await engine.animate(duration(1.5), (t, rawT) => {
+      const u = cruiseProgress(rawT ?? t, 0.3);
+      applyFlightPose(world.novi, curve, {
+        fromQuat: qFrom,
+        scaleFrom,
+        scaleTo: scaleFrom * 0.55,
+        endBlendStart: 0.7,
+        bankGain: 1.8,
+      }, u);
+      engine.camera.position.lerpVectors(camFrom, camTo, t);
+      engine.look.lerpVectors(lookFrom, lookTo, t);
+    }, signal);
+    if (signal.aborted) return;
+    const result = await nextPromise;
+    if (signal.aborted) { if (result.value) disposeScene(result.value.scene); return; }
+    if (result.error) throw result.error;
+    swap(result.value); world.novi.resetMotion?.();
+    ui.setBusy(true, 'Engines pivoting. Wings folding. Hello, Martian hovercraft!');
+    world.novi.setMoving(true);
+    const ground = world.terrainHeight(0, 9) + 1.1;
+    await engine.animate(duration(2.3), t => {
+      world.novi.setTransform(t);
+      const flare = (1 - t) ** 1.35;
+      world.novi.root.position.set(Math.sin(t * Math.PI) * 0.45, ground + flare * 6, 9 + flare * 4);
+      world.novi.root.rotation.set(-0.08 * Math.sin(t * Math.PI), THREE.MathUtils.lerp(-0.85, -0.5, t), 0.06 * Math.sin(t * Math.PI));
+    }, signal);
+    if (signal.aborted) return;
+    world.novi.root.rotation.set(0, -0.5, 0);
+    settle();
+    ui.status('Welcome to the surface of Mars. Tap the crater, boulder, river valley or dust ripples to look closer. Novi’s hovercraft is fictional.');
+  } catch (error) { if (!signal.aborted) report(error); }
+}
 
 async function surfaceCloseup(id) {
   if (busy || world?.kind !== 'space' || !SOLAR_PLANET_IDS.has(id)) return;
@@ -214,6 +272,7 @@ async function destination(id) {
   if (world.kind !== 'space') return;
   if (world.visitingPlanet === id && SOLAR_PLANET_IDS.has(id)) {
     if (!world.visitingSurface) await surfaceCloseup(id);
+    else if (LANDABLE_SURFACES.has(id)) await touchDown(id);
     return;
   }
   const signal = begin(
@@ -397,7 +456,7 @@ async function inspect(id) {
     } catch (error) { if (!signal.aborted) report(error); }
     return;
   }
-  if (busy || !['moon', 'sun'].includes(world?.kind) || !world.labels.some(label => label.id === id)) return;
+  if (busy || !['moon', 'mars', 'sun'].includes(world?.kind) || !world.labels.some(label => label.id === id)) return;
   const signal = begin(`Novi is heading to ${discoveries[id].title}…`);
   sound.setTarget(world.kind, { closeup: true });
   world.visiting = true; world.novi.setMoving(true);
@@ -419,6 +478,7 @@ async function inspect(id) {
     if (signal.aborted) return;
     settle(); world.novi.setScanning(true); ui.showDiscovery(id); return;
   }
+  const large = id === 'tycho' || id === 'gale';
   const data = discoveries[id], target = new THREE.Vector3(...data.stop), from = world.novi.root.position.clone();
   target.y = world.terrainHeight(target.x, target.z) + 1;
   const center = new THREE.Vector3(...data.position); center.y = world.terrainHeight(center.x, center.z);
@@ -433,10 +493,10 @@ async function inspect(id) {
   const cameraFrom = engine.camera.position.clone(), lookFrom = engine.look.clone();
   const mobile = innerWidth < 760;
   const approach = target.clone().sub(center); approach.y = 0;
-  approach.normalize().multiplyScalar(id === 'tycho' ? 25 : 14); approach.y = id === 'tycho' ? 13 : 8;
-  const cameraTo = center.clone().add(mobile ? approach : id === 'tycho' ? new THREE.Vector3(12, 10, 16) : new THREE.Vector3(5.5, 4.8, 7.5));
+  approach.normalize().multiplyScalar(large ? 25 : 14); approach.y = large ? 13 : 8;
+  const cameraTo = center.clone().add(mobile ? approach : large ? new THREE.Vector3(12, 10, 16) : new THREE.Vector3(5.5, 4.8, 7.5));
   // On desktop the object sits to the left of the discovery panel.
-  const lookTo = center.clone().add(new THREE.Vector3(mobile ? 0 : 2.5, mobile ? (id === 'tycho' ? -5.3 : -2.5) : 0.5, 0));
+  const lookTo = center.clone().add(new THREE.Vector3(mobile ? 0 : 2.5, mobile ? (large ? -5.3 : -2.5) : 0.5, 0));
   const endAngle = Math.atan2(center.x - target.x, center.z - target.z);
   const qEnd = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, endAngle, 0));
   await engine.animate(duration(2.2), t => {
@@ -591,11 +651,11 @@ async function back() {
     } catch (error) { if (!signal.aborted) report(error); }
     return;
   }
-  if (world?.kind !== 'moon') { await home(); return; }
+  if (!['moon', 'mars'].includes(world?.kind)) { await home(); return; }
   const signal = begin('Pulling back for a little perspective…');
-  sound.setTarget('moon', { closeup: false });
+  sound.setTarget(world.kind, { closeup: false });
   const destination = world.overviewPosition();
-  await engine.view(destination, new THREE.Vector3(0, 0, -0.5), duration(1.2), signal);
+  await engine.view(destination, world.overviewLook?.() ?? new THREE.Vector3(0, 0, -0.5), duration(1.2), signal);
   if (signal.aborted) return;
   world.visiting = false; settle();
 }

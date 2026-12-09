@@ -38,6 +38,12 @@ export class Interface {
         <h1>Hello, Sun.</h1>
         <p>A star full of surprises.<br>Tap a node. Let’s look closer.</p>
       </section>
+      <section class="moon-intro mars-intro" id="mars-intro" hidden>
+        <button class="text-button" data-action="home">${icon('back')} Back to space</button>
+        <p class="eyebrow">PLANETARY FIELD TRIP</p>
+        <h1>Hello, Mars.</h1>
+        <p>Tap a glowing node.<br>Craters, rocks and dust up close.</p>
+      </section>
       <section class="moon-intro earth-intro" id="earth-intro" hidden>
         <button class="text-button" data-action="back" id="earth-back">${icon('back')} Back to space</button>
         <p class="eyebrow" id="earth-eyebrow">OUR LIVING PLANET</p>
@@ -83,6 +89,7 @@ export class Interface {
       if (action === 'close-discovery') actions.back();
       if (action === 'activity') actions.activity(this.activeDiscovery.activity);
       if (action === 'surface-closeup') actions.surfaceCloseup?.();
+      if (action === 'land') actions.land?.();
       if (action === 'wonder-challenge') actions.wonderActivity?.();
       if (action === 'close-modal') this.closeModal();
       if (action === 'journal') actions.journal?.();
@@ -133,12 +140,13 @@ export class Interface {
     this.elements['space-intro'].hidden = kind !== 'space';
     this.elements['moon-intro'].hidden = kind !== 'moon';
     this.elements['sun-intro'].hidden = kind !== 'sun';
+    this.elements['mars-intro'].hidden = kind !== 'mars';
     this.elements['earth-intro'].hidden = kind !== 'earth';
     this.elements['wonder-intro'].hidden = kind !== 'wonder';
     this.elements['earth-controls'].hidden = kind !== 'earth';
     this.elements['novi-message'].hidden = kind !== 'space';
-    this.elements['location-chip'].textContent = kind === 'space' ? 'SOLAR SYSTEM' : kind === 'sun' ? 'SUN · SOLAR OBSERVATORY' : kind === 'earth' ? 'EARTH · GLOBE EXPLORER' : 'MOON · TYCHO REGION';
-    this.elements['field-note'].innerHTML = kind === 'space' ? 'Our solar system · Real NASA science. <span>Sizes, speeds & orbital distances are not to scale.</span>' : kind === 'sun' ? 'Illustrated solar view · Colors & activity are artistic. <span>Novi’s viewing position is fictional. Never look directly at the real Sun.</span>' : kind === 'earth' ? 'NASA Earth imagery · Turn the globe to see the continents. <span>Asia is our first discovery region. Imagery is a historical composite.</span>' : 'Artistic Tycho diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>';
+    this.elements['location-chip'].textContent = kind === 'space' ? 'SOLAR SYSTEM' : kind === 'sun' ? 'SUN · SOLAR OBSERVATORY' : kind === 'earth' ? 'EARTH · GLOBE EXPLORER' : kind === 'mars' ? 'MARS · SURFACE FIELD SITE' : 'MOON · TYCHO REGION';
+    this.elements['field-note'].innerHTML = kind === 'space' ? 'Our solar system · Real NASA science. <span>Sizes, speeds & orbital distances are not to scale.</span>' : kind === 'sun' ? 'Illustrated solar view · Colors & activity are artistic. <span>Novi’s viewing position is fictional. Never look directly at the real Sun.</span>' : kind === 'earth' ? 'NASA Earth imagery · Turn the globe to see the continents. <span>Asia is our first discovery region. Imagery is a historical composite.</span>' : kind === 'mars' ? 'Artistic Mars diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>' : 'Artistic Tycho diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>';
     this.labels = labels;
     this.elements.labels.innerHTML = labels.map(label => `<button class="explore-node" aria-label="Explore ${label.text}" data-${kind === 'space' ? 'destination' : 'poi'}="${label.id}"><span class="target-dot" aria-hidden="true"></span></button>`).join('');
     this.labelButtons = [...this.elements.labels.children];
@@ -180,7 +188,7 @@ export class Interface {
       ${d.activity ? `<button class="primary activity-button" data-action="activity">${icon('lab')}${d.activityTitle}</button>` : d === discoveries.earth ? '<span class="expansion">MORE ENVIRONMENTS · FUTURE EXPANSION</span>' : ''}
       <details><summary>A closer look</summary><p>${d.detail}</p></details>
       <details><summary>Science sources</summary><ul>${d.sourceIds.map(id => `<li><a href="${sources[id][1]}" target="_blank" rel="noopener noreferrer">${sources[id][0]}</a></li>`).join('')}</ul><small>Checked 27 November 2026</small></details>
-      <button class="text-button" data-action="back">${icon('back')}${this.kind === 'moon' ? 'Lunar overview' : this.kind === 'sun' ? 'Solar overview' : this.kind === 'wonder' ? 'Back to the lookout' : this.kind === 'earth' ? `${earthRegions[this.earthRegionId]?.title || 'Earth'} overview` : 'Back to space'}</button>`;
+      <button class="text-button" data-action="back">${icon('back')}${this.kind === 'moon' ? 'Lunar overview' : this.kind === 'mars' ? 'Mars overview' : this.kind === 'sun' ? 'Solar overview' : this.kind === 'wonder' ? 'Back to the lookout' : this.kind === 'earth' ? `${earthRegions[this.earthRegionId]?.title || 'Earth'} overview` : 'Back to space'}</button>`;
     this.elements.discovery.hidden = false;
     document.body.classList.add('discovering');
     this.elements.discovery.querySelector('h2').focus({ preventScroll: true });
@@ -198,6 +206,7 @@ export class Interface {
       <p class="eyebrow">${d.title.toUpperCase()} · SURFACE CLOSE-UP</p><h2 tabindex="-1">${surface.heading}</h2>
       <div class="stats">${surface.stats.map(([value, label]) => `<div><strong>${value}</strong><small>${label}</small></div>`).join('')}</div>
       <p>${surface.explanation}</p><div class="wonder"><span>${icon('star')} WHAT YOU SEE</span><p>${surface.clues}</p></div>
+      ${id === 'mars' ? `<button class="primary activity-button" data-action="land">${icon('crater')} Touch down on ${d.title}</button><p class="surface-hint">Or tap ${d.title} once more to land. Walk the crater floor, rocks and dust.</p>` : ''}
       <details><summary>Science sources</summary><ul>${d.sourceIds.map(sid => `<li><a href="${sources[sid][1]}" target="_blank" rel="noopener noreferrer">${sources[sid][0]}</a></li>`).join('')}</ul><small>Checked 27 November 2026</small></details>
       <button class="text-button" data-action="back">${icon('back')}Back to ${d.title} orbit</button>`;
     this.elements.discovery.hidden = false;

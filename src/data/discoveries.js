@@ -17,6 +17,8 @@ export const sources = {
   rocks: ['Lunar and Planetary Institute · Apollo 16 samples', 'https://www.lpi.usra.edu/lunar/missions/apollo/apollo_16/samples/'],
   samples: ['NASA ARES · Lunar sample types', 'https://ares.jsc.nasa.gov/interaction/lmdp/lunarsampleset.cfm'],
   gravity: ['NASA Glenn · Lunar gravity', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/moon/'],
+  gale: ['USGS / IAU · Gale', 'https://planetarynames.wr.usgs.gov/Feature/2071'],
+  curiosity: ['NASA · Curiosity rover (MSL)', 'https://science.nasa.gov/mission/msl-curiosity/'],
   moon: ['NASA · Moon facts', 'https://science.nasa.gov/moon/facts/'],
   earth: ['NASA · Earth facts', 'https://science.nasa.gov/earth/facts/'],
   sun: ['NASA · Sun facts', 'https://science.nasa.gov/sun/facts/'],
@@ -255,7 +257,44 @@ export const discoveries = {
     detail: 'Solar wind flows outward from the corona. The orange halo and rays here are artistic ways to make this faint region visible beside the bright Sun; the glare is an illustration of light scattering in a viewing system, not a solid solar layer. Never look directly at the real Sun.',
     activity: 'solar', activityTitle: 'Be a Sun detective', sourceIds: ['sun'],
   },
+  gale: {
+    title: 'Gale crater', category: 'A REAL MARTIAN CRATER · AN ANCIENT LAKEBED', icon: 'crater',
+    short: 'Gale crater', position: [0, 0, 0], stop: [-2.8, 0, 6.8],
+    stats: [['155.3 km', 'diameter'], ['5.44° S', 'latitude'], ['137.70° E', 'longitude']],
+    explanation: 'A space rock struck early Mars and excavated this enormous bowl. Much later, water carried sand and mud into it. Those sediments hardened into a layered central mound, nicknamed Mount Sharp, that now stands taller than the crater floor around it.',
+    fact: 'NASA’s Curiosity rover has explored Gale crater since 2012, climbing the mound’s layers to read how Mars changed from wetter to cold and dry.',
+    detail: 'The name, diameter and coordinates come from the USGS/IAU Gazetteer (default control network; an alternate network lists 154.08 km at 5.37° S, 137.81° E). This diorama compresses distances and exaggerates heights: the bowl, central mound, terraces and the small unnamed craters nearby are artistic, not surveyed terrain. No rover route is shown.',
+    sourceIds: ['gale', 'curiosity', 'mars'],
+  },
+  marsChannel: {
+    title: 'An ancient river valley', category: 'WHEN WATER FLOWED ON MARS', icon: 'planet',
+    short: 'River valley', position: [8, 0, -5.5], stop: [5.6, 0, -3.2],
+    stats: [['Valley networks', 'carved by flow'], ['Dry today', 'cold, thin air']],
+    explanation: 'This winding channel stands in for Mars’s real valley networks. Long ago, liquid water flowed across parts of Mars, carving valleys and carrying sand and mud down into craters such as Gale.',
+    fact: 'Today Mars is too cold, and its air too thin, for stable liquid water on the surface. Most of its remaining water is frozen in the polar caps and as underground ice.',
+    detail: 'The valley is an artistic illustration beside the crater stop, not a map of one specific Martian valley. The ancient valley networks and today’s dry surface follow NASA’s Mars overview.',
+    sourceIds: ['mars'],
+  },
+  marsBasalt: {
+    title: 'Basalt boulder', category: 'DARK ROCK UNDER RED DUST', icon: 'rock',
+    short: 'Basalt boulder', position: [7.4, 0, 4.5], stop: [5.4, 0, 5.6],
+    stats: [['Volcanic rock', 'basalt crust'], ['Rusty coating', 'iron-oxide dust']],
+    explanation: 'Under its red dust, Mars’s crust is mostly dark basalt, a volcanic rock also common on Earth and the Moon. The famous red color is only skin deep: a thin coating of iron-rich dust that rusted long ago.',
+    fact: 'Brush or break the dust away and Mars looks much darker. Rovers find dark rock and soil beneath the red surface layer.',
+    detail: 'A representative boulder, not a specific cataloged rock. The basaltic crust and rusty iron-oxide dust follow NASA’s Mars overview and the Mars surface close-up text.',
+    sourceIds: ['mars'],
+  },
+  marsDust: {
+    title: 'Rusty dust ripples', category: 'A WORLD WRAPPED IN DUST', icon: 'rock',
+    short: 'Dust ripples', position: [-8, 0, 5.5], stop: [-5.7, 0, 4.4],
+    stats: [['Iron oxide', 'the rusty tint'], ['Global storms', 'move the dust']],
+    explanation: 'Wind piles Mars’s fine dust into ripples and dunes, much as wind shapes sand on Earth. Sometimes the wind spins up wandering dust devils, and every few years a giant storm can wrap the whole planet in dust.',
+    fact: 'Martian dust is so fine that it floats in the thin air and tints the daytime sky butterscotch, like the sky in this scene.',
+    detail: 'The ripples and the wandering dust devil are artistic. Dust color, wind-blown ripples, dust devils and planet-wide storms follow NASA’s Mars overview.',
+    sourceIds: ['mars'],
+  },
 };
 
 export const moonPoiIds = ['tycho', 'tychoA', 'breccia', 'anorthosite', 'gravity'];
+export const marsPoiIds = ['gale', 'marsChannel', 'marsBasalt', 'marsDust'];
 export const sunPoiIds = ['photosphere', 'sunspots', 'prominence', 'corona'];

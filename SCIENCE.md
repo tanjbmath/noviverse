@@ -56,4 +56,12 @@ The three location scenes use artistic scenic illustrations with normalized feat
 
 Size/order reference: https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/
 
+## Mars surface field site — 9 December 2026
+
+The Mars touch-down is an artistic ground-level diorama reached from the Mars surface close-up. Novi's transforming hovercraft, the travel and the landing are fictional. Terrain colors, boulders, dust ripples, the winding valley, the wandering dust devil, the distant volcano silhouette, the pale Sun and Phobos's placement are artistic and compressed; nothing is surveyed terrain or a live view.
+
+- Gale crater name, diameter and location: [USGS / IAU Gazetteer, feature 2071](https://planetarynames.wr.usgs.gov/Feature/2071). Default control network: diameter 155.30 km, latitude −5.44°, longitude 137.70° E; the record also offers an alternate network (154.08 km, −5.37°, 137.81° E). The stop shares the catalog name and values only. The crater bowl, central mound, terraces and small unnamed craters are artistic, vertically exaggerated and not a measured terrain model; no rover route is shown.
+- Curiosity's exploration of Gale crater since 2012: [NASA, Mars Science Laboratory](https://science.nasa.gov/mission/msl-curiosity/). No current rover status or position is claimed.
+- Ancient lakes and valley networks, basaltic crust under iron-oxide dust, dust devils and global dust storms: [NASA, Mars facts](https://science.nasa.gov/mars/facts/), the same overview reviewed above. The river valley, boulder and dust-ripple stops are representative illustrations, not specific cataloged features.
+
 The circular display orbits, phases, radii, ambient fill light and rocket journeys are artistic. Planet orbital periods follow gently compressed real astronomical ratios (`30 s × T_years^0.55`, anchored at a 30-second Earth orbit) so orbital speed strictly decreases outward from Mercury to Neptune while outer giants remain visibly in motion. Tilt is shown without full astronomical pole alignment. Saturn’s ring pattern is representative, not measured particle positions. Planet discovery nodes indicate general observations rather than fixed surveyed coordinates. Neptune’s blue texture is enhanced. The Earth map is historical July 2004 imagery. The scene is a solar-system exploration, not a whole-universe or live-sky simulation.
