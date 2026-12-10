@@ -4,6 +4,7 @@ import { GlobeControls, longitudeDelta } from '../core/globe-controls.js';
 import { createNovi } from '../models/novi.js';
 import { atmosphere, starfield } from './shared.js';
 import { continents, earthRegions, earthSites, globePose } from '../data/earth.js';
+import { planetFeatures } from '../data/features.js';
 
 export const EARTH_RADIUS = 4.2;
 export function geographicPoint(lat, lon, radius = EARTH_RADIUS) {
@@ -96,6 +97,15 @@ export async function createEarth(engine, options = {}) {
       else controls.rotate(dx, dy);
     },
     update(dt, time, e) { novi.update(time, e.paused, dt); stars.update(time, e.paused, dt); },
+    // Anchors for the "what's special here" markers. Earth's highlights are the
+    // only ones placed at real coordinates, because this globe is a real map.
+    featureAnchors() {
+      if (this.visiting) return null;
+      return (planetFeatures.earth || []).filter(item => Number.isFinite(item.lat)).map(item => {
+        const position = geographicPoint(item.lat, item.lon, EARTH_RADIUS + .12);
+        return { id: item.id, position, normal: position.clone().normalize(), center: new THREE.Vector3() };
+      });
+    },
   };
   controls.setPose(globePose); world.setLevel(null);
   return world;

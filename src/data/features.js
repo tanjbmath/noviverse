@@ -174,6 +174,97 @@ export const planetFeatures = {
       source: 'https://images.nasa.gov/details/PIA00057', sourceLabel: 'NASA · PIA00057',
     },
   ],
+
+  moon: [
+    {
+      id: 'moon-tycho-peak', title: 'Tycho’s central peak', kicker: 'Sunrise on the crater floor',
+      image: 'moon-tycho-peak.jpg',
+      caption: 'The Lunar Reconnaissance Orbiter caught this sunrise view of Tycho on 10 June 2011. The crater is about 82 km wide, its central peak stands roughly 2 km above the floor, and the peak complex spans about 15 km.',
+      credit: 'NASA Goddard / Arizona State University',
+      source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e001873', sourceLabel: 'LRO',
+    },
+    {
+      id: 'moon-tycho-rays', title: 'A crater with bright rays', kicker: 'Galileo · 7 December 1992',
+      image: 'moon-tycho-rays.jpg',
+      caption: 'Galileo took this portrait of the Moon on its way to Jupiter in December 1992. The bright rayed crater near the bottom is Tycho, whose fresh ejecta still streaks across the near side more than a hundred million years after the impact.',
+      credit: 'NASA/JPL/USGS',
+      source: 'https://images.nasa.gov/details/PIA00405', sourceLabel: 'PIA00405',
+    },
+    {
+      id: 'moon-mare-imbrium', title: 'Wrinkle ridges', kicker: 'Ridges across a lunar sea',
+      image: 'moon-mare-imbrium.jpg',
+      caption: 'A northeast-trending wrinkle ridge cuts across the plains of Mare Imbrium in this Lunar Reconnaissance Orbiter image. The dark, smooth plains are the lunar maria, and wrinkle ridges are the long, low buckles that run through them.',
+      credit: 'NASA/GSFC/Arizona State University',
+      source: 'https://images.nasa.gov/details/PIA12931', sourceLabel: 'PIA12931',
+    },
+    {
+      id: 'moon-luna-17', title: 'A rover still up there', kicker: 'Luna 17 · Lunokhod 1 · 1970',
+      image: 'moon-luna-17.jpg',
+      caption: 'The Lunar Reconnaissance Orbiter spotted the Soviet lander Luna 17 still sitting on Mare Imbrium, where it set down the Lunokhod 1 rover in November 1970. The arrow marks the lander; the scale bar spans 100 m.',
+      credit: 'NASA/GSFC/Arizona State University',
+      source: 'https://images.nasa.gov/details/PIA12967', sourceLabel: 'PIA12967',
+    },
+  ],
+  sun: [
+    {
+      id: 'sun-sunspots', title: 'A returning sunspot', kicker: 'Active region AR2665',
+      image: 'sun-sunspots.jpg',
+      caption: 'Sunspot AR2665 rotated out of view and then came back about two weeks later, smaller than before. The Solar Dynamics Observatory recorded its return in early August 2017. Sunspots can last from days to months.',
+      credit: 'NASA/GSFC/Solar Dynamics Observatory',
+      source: 'https://images.nasa.gov/details/PIA21873', sourceLabel: 'PIA21873',
+    },
+    {
+      id: 'sun-prominence', title: 'A prominence at the edge', kicker: 'Plasma held by magnetic fields',
+      image: 'sun-prominence.jpg',
+      caption: 'Over less than a day in June 2017, a prominence at the edge of the Sun churned and streamed, its charged particles pushed around by strong magnetic forces. Seen in extreme ultraviolet light, the arch rose several times the size of Earth.',
+      credit: 'NASA/GSFC/Solar Dynamics Observatory',
+      source: 'https://images.nasa.gov/details/PIA21768', sourceLabel: 'PIA21768',
+    },
+    {
+      id: 'sun-corona', title: 'The corona in eclipse', kicker: 'Diamond ring · 21 August 2017',
+      image: 'sun-corona.jpg',
+      caption: 'During totality the Moon covers the Sun’s bright face and the faint corona comes into view. This diamond-ring moment, as the last sunlight passed through valleys on the Moon’s limb, was photographed during the eclipse of 21 August 2017.',
+      credit: 'NASA / Carla Thomas',
+      source: 'https://images.nasa.gov/details/AFRC2017-0233-009', sourceLabel: 'Eclipse 2017',
+    },
+    {
+      id: 'sun-coronal-loops', title: 'Coronal loops', kicker: 'Field lines above an active region',
+      image: 'sun-coronal-loops.jpg',
+      caption: 'Bright loops trace the magnetic field above an active region in June 2018. The Solar Dynamics Observatory’s extreme-ultraviolet view shows ionized iron at about a million degrees flowing along those field lines.',
+      credit: 'NASA/GSFC/Solar Dynamics Observatory',
+      source: 'https://images.nasa.gov/details/PIA22508', sourceLabel: 'PIA22508',
+    },
+  ],
+  earth: [
+    {
+      id: 'earth-great-barrier-reef', title: 'The Great Barrier Reef', kicker: '2,000 km of reefs, from orbit',
+      image: 'earth-great-barrier-reef.jpg', lat: -18.3, lon: 147.7,
+      caption: 'From shuttle mission STS-48 in September 1991: the Great Barrier Reef runs roughly 2,000 km along Australia’s northeast coast, built from thousands of individual reefs that mark the edge of the continental shelf. This is its southern part, Swain Reef.',
+      credit: 'NASA',
+      source: 'https://images.nasa.gov/details/sts048-151-250', sourceLabel: 'STS-48',
+    },
+    {
+      id: 'earth-hurricane-helene', title: 'Hurricane Helene', kicker: 'From the space station',
+      image: 'earth-hurricane-helene.jpg', lat: 28.0, lon: -88.0,
+      caption: 'Hurricane Helene is pictured from the International Space Station on 25 September 2024, as the station orbited about 257 miles above the Gulf of Mexico off the coast of Mississippi.',
+      credit: 'NASA',
+      source: 'https://images.nasa.gov/details/iss072e001650', sourceLabel: 'ISS',
+    },
+    {
+      id: 'earth-himalayas', title: 'The Himalaya from orbit', kicker: 'Rain shadow over Tibet',
+      image: 'earth-himalayas.jpg', lat: 28.0, lon: 87.0,
+      caption: 'Shuttle Atlantis looked southeast across Tibet, Nepal and India in November 1994. Mount Everest sits at the left of the range and Annapurna at the right, with the dry plateau of Tibet beyond them in the mountains’ rain shadow.',
+      credit: 'NASA',
+      source: 'https://images.nasa.gov/details/sts066-158-181', sourceLabel: 'STS-66',
+    },
+    {
+      id: 'earth-nile-at-night', title: 'The Nile at night', kicker: 'City lights along the river',
+      image: 'earth-nile-at-night.jpg', lat: 30.0, lon: 31.2,
+      caption: 'The day-night band on the Suomi NPP satellite caught the Nile valley and delta on 13 October 2012. Less than 5 percent of Egypt’s land area holds about 97 percent of its people, and the city lights trace that ribbon along the river.',
+      credit: 'NASA Earth Observatory',
+      source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e001586', sourceLabel: 'Suomi NPP',
+    },
+  ],
 };
 
 export const featuresFor = id => planetFeatures[id] || [];

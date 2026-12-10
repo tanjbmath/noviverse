@@ -4,6 +4,11 @@ import { createNovi } from '../models/novi.js';
 import { seededRandom } from '../core/math.js';
 import { starfield, atmosphere, beacon } from './shared.js';
 import { discoveries, moonPoiIds } from '../data/discoveries.js';
+import { planetFeatures } from '../data/features.js';
+
+// Marker spots on the diorama floor, one per Moon highlight, kept clear of the
+// existing discovery nodes. Like the diorama itself they are placed for the tour.
+const FEATURE_SPOTS = [[-6.2, -6.4], [2.4, -8.6], [10.8, 1.4], [-11.6, 1.2]];
 
 // Local artistic diorama: the named craters are not positioned at survey scale.
 export const craterShapes = [{ x: 0, z: 0, radius: 5.6, depth: 1.9, rim: 0.8 }, { x: -10, z: -9, radius: 2.45, depth: 0.8, rim: 0.4 }];
@@ -100,6 +105,13 @@ export async function createMoon(engine) {
       engine.look.set(0, 0, -0.5);
     },
     resize(engine) { if (!this.visiting) this.overview(engine); },
+    featureAnchors() {
+      return (planetFeatures.moon || []).map((item, index) => {
+        const [x, z] = FEATURE_SPOTS[index % FEATURE_SPOTS.length];
+        const y = terrainHeight(x, z);
+        return { id: item.id, position: new THREE.Vector3(x, y + 1.15, z), normal: new THREE.Vector3(0, 1, 0), center: new THREE.Vector3(x, y, z) };
+      });
+    },
     update(dt, time, engine) {
       novi.update(time, engine.paused, dt);
       stars.update(time, engine.paused, dt);
