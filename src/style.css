@@ -171,3 +171,11 @@ dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
 .gallery-dot.is-active{background:var(--mint);transform:scale(1.25)}
 .gallery-count{font-size:10px;color:#8ba4b6;letter-spacing:.5px}
 @media(max-width:759px){.gallery-image,.gallery-video,.gallery-frame{height:min(32vh,260px)}}
+
+/* Space overview: the worlds themselves are the target. No marker dots, no
+   floating copy beyond one line, and the canvas owns two-finger pinch so the
+   browser never zooms the page instead of the view. */
+body[data-world=space] #universe{touch-action:none}
+body[data-world=space] .target-dot{display:none}
+body[data-world=space] .space-intro .intro-copy{font-size:12px;letter-spacing:.2px;color:#8ea3b9;margin:0}
+body[data-world=space] .explore-node{touch-action:none}

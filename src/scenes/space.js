@@ -51,7 +51,7 @@ export class SolarControls {
     this.pose = {
       pitch: clamp(next.pitch, 8, 78),
       yaw: ((next.yaw + 180) % 360 + 360) % 360 - 180,
-      zoom: clamp(next.zoom, 0.42, 1.45),
+      zoom: clamp(next.zoom, 0.3, 1.5),
     };
     this.onChange(this.pose);
   }

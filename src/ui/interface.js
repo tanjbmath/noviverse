@@ -66,9 +66,8 @@ export class Interface {
         </nav>
       </header>
       <section class="space-intro" id="space-intro">
-        <p class="eyebrow"><span></span> SOLAR SYSTEM</p>
-        <h1>Explore <em>our</em> worlds.</h1>
-        <p class="intro-copy">Tap a glowing node to fly with Novi.</p>
+        <h1 class="sr-only">Explore our worlds.</h1>
+        <p class="intro-copy">Tap a world to fly with Novi.</p>
       </section>
       <section class="moon-intro" id="moon-intro" hidden>
         <button class="text-button" data-action="home">${icon('back')} Back to space</button>
@@ -113,7 +112,6 @@ export class Interface {
       <div id="labels" class="labels" aria-label="Objects to explore"></div>
       <div id="highlights" class="highlights" aria-label="Surface highlights"></div>
       <aside id="feature-strip" class="feature-strip" aria-label="What’s special here" hidden></aside>
-      <aside class="novi-message" id="novi-message"><span class="mini-face" aria-hidden="true"><i></i><i></i></span><p><strong>Your co-pilot, Novi</strong><span>Small explorer. Endless questions.</span></p></aside>
       <aside id="discovery" class="discovery" aria-label="Science discovery" hidden></aside>
       <footer class="field-note" id="field-note">A playful universe. Real science. <span>Sizes & distances are not to scale.</span></footer>
       <div id="travel" class="travel" hidden><div class="travel-line"></div><span class="eyebrow">NOVI IS ON THE WAY</span><p id="travel-text" role="status">Getting our spacecraft ready…</p><small>Home is always available to return to space.</small></div>
@@ -198,9 +196,8 @@ export class Interface {
     this.elements['earth-intro'].hidden = kind !== 'earth';
     this.elements['wonder-intro'].hidden = kind !== 'wonder';
     this.elements['earth-controls'].hidden = kind !== 'earth';
-    this.elements['novi-message'].hidden = kind !== 'space';
     this.elements['location-chip'].textContent = kind === 'space' ? 'SOLAR SYSTEM' : kind === 'sun' ? 'SUN · SOLAR OBSERVATORY' : kind === 'earth' ? 'EARTH · GLOBE EXPLORER' : field ? field.chip : 'MOON · TYCHO REGION';
-    this.elements['field-note'].innerHTML = kind === 'space' ? 'Our solar system · Real NASA science. <span>Sizes, speeds & orbital distances are not to scale.</span>' : kind === 'sun' ? 'Illustrated solar view · Colors & activity are artistic. <span>Novi’s viewing position is fictional. Never look directly at the real Sun.</span>' : kind === 'earth' ? 'NASA Earth imagery · Turn the globe to see the continents. <span>Asia is our first discovery region. Imagery is a historical composite.</span>' : field ? field.note : 'Artistic Tycho diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>';
+    this.elements['field-note'].innerHTML = kind === 'space' ? 'Sizes, speeds & orbital distances are not to scale.' : kind === 'sun' ? 'Illustrated solar view · Colors & activity are artistic. <span>Novi’s viewing position is fictional. Never look directly at the real Sun.</span>' : kind === 'earth' ? 'NASA Earth imagery · Turn the globe to see the continents. <span>Asia is our first discovery region. Imagery is a historical composite.</span>' : field ? field.note : 'Artistic Tycho diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Rocks are representative.</span>';
     this.labels = labels;
     this.elements.labels.innerHTML = labels.map(label => `<button class="explore-node" aria-label="Explore ${label.text}" data-${kind === 'space' ? 'destination' : 'poi'}="${label.id}"><span class="target-dot" aria-hidden="true"></span></button>`).join('');
     this.labelButtons = [...this.elements.labels.children];
@@ -470,7 +467,7 @@ export class Interface {
       <p>Our crater names and catalog measurements come from the USGS / IAU Gazetteer. The local terrain is an artistic diorama, not surveyed topography. Craters are compressed in scale and spacing, and rock models represent real rock types rather than known specimens at these positions.</p>
       <p>The Earth and Moon use credited NASA maps. Lighting, speeds, sizes, and distances are arranged for exploration. The Sun is a stylized illustration. No NASA endorsement is implied.</p>
       <p>Zoom to a planet, the Moon, the Sun or Earth and numbered markers show what makes it special. Each one opens a real NASA photograph from the NASA Image and Video Library, with its own credit and source link. On the planets, the Moon and the Sun the markers sit on illustrated globes and dioramas, so they show that a highlight exists rather than its surveyed position; on Earth they sit at the feature's real latitude and longitude.</p>
-      <p>Tap a world or a glowing node to discover its name and science. Novi navigates automatically. Back returns to the overview; Home returns to space. All destinations are open from the beginning. Your mission journal saves on this device only, and you can erase it from the journal at any time.</p>
+      <p>Tap a world to fly there and read its science. In a field site, tap a glowing node to look closer. Novi navigates automatically. Back returns to the overview; Home returns to space. All destinations are open from the beginning. Your mission journal saves on this device only, and you can erase it from the journal at any time.</p>
       <h3>Art & imagery credits</h3><p>Earth: NASA Earth Observatory, Blue Marble Next Generation (July 2004), Reto Stöckli. Moon: NASA / GSFC / Arizona State University, LRO CGI Moon Kit, Ernie Wright. Novi, equipment, terrain and interface are original code-authored artwork.</p>
       <p><a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" target="_blank" rel="noopener noreferrer">NASA media usage guidelines</a> · <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener noreferrer">Moon map credits</a></p>
       <p class="muted">Explore all eight planets in the solar system overview, then dive deeper into the Sun’s solar observatory, the Moon’s Tycho diorama, and Earth’s turnable globe with three illustrated Asia locations featuring an animated 3D walking explorer, feature discoveries and challenges. Every planet now has a touch-down (or cloud-dive) field site; other continents remain planned. Solar plasma, glare, rings, and planetary cloud textures (except NASA’s Earth and Moon maps) are authored illustrations, not live imagery or a physical ephemeris. No accounts, analytics, or backend services. The mission journal uses this device’s local storage only.</p>`);
