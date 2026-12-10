@@ -13,6 +13,9 @@ export const planetFeatures = {
       caption: 'One of the largest impact basins in the solar system, ringed by mountains. Smooth plains later flooded much of the bowl. MESSENGER built this global view from orbit.',
       credit: 'NASA / Johns Hopkins University Applied Physics Laboratory / Carnegie Institution of Washington',
       source: 'https://images.nasa.gov/details/PIA13675', sourceLabel: 'NASA · PIA13675',
+      media: [
+        { type: 'image', file: 'mercury-caloris-2.jpg', label: 'Mariner 10 mosaic', credit: 'NASA/JPL', source: 'https://images.nasa.gov/details/PIA03102', sourceLabel: 'PIA03102' },
+      ],
     },
     {
       id: 'mercury-hokusai', title: 'Hokusai crater', kicker: 'Bright rays of fresh rock',
@@ -20,6 +23,9 @@ export const planetFeatures = {
       caption: 'Hokusai is 114 km wide, and its rays of freshly crushed rock stretch across much of Mercury. MESSENGER’s oblique views show terraces, central peaks and a frozen sea of impact melt on the floor.',
       credit: 'NASA / Johns Hopkins University Applied Physics Laboratory / Carnegie Institution of Washington',
       source: 'https://images.nasa.gov/details/PIA19406', sourceLabel: 'NASA · PIA19406',
+      media: [
+        { type: 'image', file: 'mercury-hokusai-2.jpg', label: 'Rays across Mercury', credit: 'NASA / Johns Hopkins University Applied Physics Laboratory / Carnegie Institution of Washington', source: 'https://images.nasa.gov/details/GSFC_20171208_Archive_e001354', sourceLabel: 'GSFC_20171208_Archive_e001354' },
+      ],
     },
     {
       id: 'mercury-beagle-rupes', title: 'Beagle Rupes', kicker: 'A cliff made by a shrinking planet',
@@ -36,6 +42,9 @@ export const planetFeatures = {
       caption: 'Venus hides under cloud, so Magellan mapped the ground with radar. This 3D view of the volcano Maat Mons is built from that data, with colour added.',
       credit: 'NASA/JPL',
       source: 'https://images.nasa.gov/details/PIA00254', sourceLabel: 'NASA · PIA00254',
+      media: [
+        { type: 'image', file: 'venus-maat-mons-2.jpg', label: 'Magellan 3-D view', credit: 'NASA/JPL', source: 'https://images.nasa.gov/details/PIA00106', sourceLabel: 'PIA00106' },
+      ],
     },
     {
       id: 'venus-pancake-domes', title: 'Pancake domes', kicker: 'Flat-topped lava domes',
@@ -59,6 +68,9 @@ export const planetFeatures = {
       caption: 'Viking 1’s colour mosaic of Olympus Mons. The volcano is about 600 km across, and its summit caldera stands roughly 24 km above the surrounding plains.',
       credit: 'NASA/JPL',
       source: 'https://images.nasa.gov/details/PIA02982', sourceLabel: 'NASA · PIA02982',
+      media: [
+        { type: 'image', file: 'mars-olympus-mons-2.jpg', label: 'Viking mosaic', credit: 'NASA/JPL/USGS', source: 'https://images.nasa.gov/details/PIA00300', sourceLabel: 'PIA00300' },
+      ],
     },
     {
       id: 'mars-valles-marineris', title: 'Valles Marineris', kicker: 'A canyon 3,000 km long',
@@ -66,6 +78,9 @@ export const planetFeatures = {
       caption: '102 Viking images stitched into nearly a full hemisphere of Mars. Valles Marineris runs more than 3,000 km and reaches up to 8 km deep.',
       credit: 'NASA/JPL/USGS',
       source: 'https://images.nasa.gov/details/PIA00003', sourceLabel: 'NASA · PIA00003',
+      media: [
+        { type: 'image', file: 'mars-valles-marineris-2.jpg', label: 'Canyon mosaic', credit: 'NASA/JPL/Arizona State University', source: 'https://images.nasa.gov/details/PIA06926', sourceLabel: 'PIA06926' },
+      ],
     },
     {
       id: 'mars-gale-crater', title: 'Gale crater', kicker: 'Curiosity’s landing site',
@@ -73,6 +88,9 @@ export const planetFeatures = {
       caption: 'Mars Odyssey’s view of Gale crater. NASA’s Curiosity rover landed here in 2012 and has been climbing the layered mound inside ever since, reading how Mars changed from wetter to cold and dry.',
       credit: 'NASA/JPL-Caltech/ASU',
       source: 'https://images.nasa.gov/details/PIA14290', sourceLabel: 'NASA · PIA14290',
+      media: [
+        { type: 'image', file: 'mars-gale-crater-2.jpg', label: 'Mount Sharp inside Gale', credit: 'NASA/JPL-Caltech/ESA/DLR/FU Berlin/MSSS', source: 'https://images.nasa.gov/details/PIA15292', sourceLabel: 'PIA15292' },
+      ],
     },
     {
       id: 'mars-polar-cap', title: 'The north polar cap', kicker: 'Water ice and frozen carbon dioxide',
@@ -80,6 +98,9 @@ export const planetFeatures = {
       caption: 'Mars Global Surveyor’s view of the north polar region, where a canyon called Chasma Boreale almost cuts the ice cap in two. The cap is water ice with layers of dust, topped by frozen carbon dioxide in winter.',
       credit: 'NASA/JPL-Caltech/MSSS',
       source: 'https://images.nasa.gov/details/PIA13163', sourceLabel: 'NASA · PIA13163',
+      media: [
+        { type: 'image', file: 'mars-polar-cap-2.jpg', label: 'Seasonal change', credit: 'JPL/NASA/STScI', source: 'https://images.nasa.gov/details/PIA01247', sourceLabel: 'PIA01247' },
+      ],
     },
   ],
   jupiter: [
@@ -89,6 +110,10 @@ export const planetFeatures = {
       caption: 'JunoCam’s close pass over the Great Red Spot in July 2017, from about 9,900 km above the clouds. The storm has been raging for centuries.',
       credit: 'NASA/JPL-Caltech/SwRI/MSSS · image processing by Kevin M. Gill (CC BY)',
       source: 'https://images.nasa.gov/details/PIA21395', sourceLabel: 'NASA · PIA21395',
+      media: [
+        { type: 'video', file: 'jupiter-great-red-spot.mp4', label: 'JunoCam wind loop', credit: 'NASA/JPL-Caltech/SwRI/MSSS · image processing by Gerald Eichstädt and Justin Cowart; animation by Shawn Ewald and Andrew Ingersoll', source: 'https://images.nasa.gov/details/PIA22178', sourceLabel: 'PIA22178', note: 'JunoCam still of the spot, animated with winds measured by Voyager and Earth-based telescopes. 25 s, silent.' },
+        { type: 'image', file: 'jupiter-great-red-spot-2.jpg', label: 'JunoCam true colour', credit: 'NASA/JPL-Caltech/SwRI/MSSS · image processing by Björn Jónsson', source: 'https://images.nasa.gov/details/PIA21775', sourceLabel: 'PIA21775' },
+      ],
     },
     {
       id: 'jupiter-belts', title: 'Belts and zones', kicker: 'Cloud bands in opposite lanes',
@@ -96,6 +121,10 @@ export const planetFeatures = {
       caption: 'Galileo’s true-colour mosaic across a belt-zone boundary near Jupiter’s equator. Neighbouring bands flow east and west in opposite directions.',
       credit: 'NASA/JPL-Caltech',
       source: 'https://images.nasa.gov/details/PIA00574', sourceLabel: 'NASA · PIA00574',
+      media: [
+        { type: 'video', file: 'jupiter-belts.mp4', label: 'Belts, zones and jets', credit: 'NASA/JPL-Caltech/SSI/Weizmann Institute of Science', source: 'https://images.nasa.gov/details/PIA24964', sourceLabel: 'PIA24964', note: 'NASA animation of the belts, zones and the jet streams between them, from Juno microwave data. 20 s, silent.' },
+        { type: 'image', file: 'jupiter-belts-2.jpg', label: 'Galileo false colour', credit: 'NASA/JPL-Caltech', source: 'https://images.nasa.gov/details/PIA01116', sourceLabel: 'PIA01116' },
+      ],
     },
     {
       id: 'jupiter-polar-cyclones', title: 'Polar cyclones', kicker: 'Storms around the south pole',
@@ -103,6 +132,10 @@ export const planetFeatures = {
       caption: 'Cyclones swirl around Jupiter’s south pole, with white oval storms near the edge of the planet. JunoCam took this from 76,600 km above the cloud tops in February 2017.',
       credit: 'NASA/JPL-Caltech/SwRI/MSSS',
       source: 'https://images.nasa.gov/details/PIA21380', sourceLabel: 'NASA · PIA21380',
+      media: [
+        { type: 'video', file: 'jupiter-polar-cyclones.mp4', label: 'Cyclones in motion', credit: 'NASA/JPL-Caltech/SwRI/ASI/INAF/JIRAM', source: 'https://images.nasa.gov/details/PIA24969', sourceLabel: 'PIA24969', note: 'NASA animation from Juno JIRAM infrared data; the pink lines show the forces that hold the cyclones in place. 20 s, silent.' },
+        { type: 'image', file: 'jupiter-polar-cyclones-2.jpg', label: 'JIRAM infrared, 2017', credit: 'NASA/JPL-Caltech/SwRI/ASI/INAF/JIRAM', source: 'https://images.nasa.gov/details/PIA23556', sourceLabel: 'PIA23556' },
+      ],
     },
   ],
   saturn: [
@@ -112,6 +145,9 @@ export const planetFeatures = {
       caption: 'Cassini’s global natural-colour portrait, assembled from 126 images taken over two hours in October 2004. The rings are countless pieces of water ice and rock, not solid hoops.',
       credit: 'NASA/JPL/Space Science Institute',
       source: 'https://images.nasa.gov/details/PIA06193', sourceLabel: 'NASA · PIA06193',
+      media: [
+        { type: 'image', file: 'saturn-rings-2.jpg', label: 'Rings from Voyager 2', credit: 'NASA/JPL', source: 'https://images.nasa.gov/details/PIA02241', sourceLabel: 'PIA02241' },
+      ],
     },
     {
       id: 'saturn-hexagon', title: 'The north polar hexagon', kicker: 'A six-sided jet stream',
@@ -119,6 +155,10 @@ export const planetFeatures = {
       caption: 'A six-sided jet stream circles Saturn’s north pole, with smaller storms inside it and the rings in the background. Cassini took this in 2013, as spring reached the north.',
       credit: 'NASA/JPL-Caltech/Space Science Institute',
       source: 'https://images.nasa.gov/details/PIA14646', sourceLabel: 'NASA · PIA14646',
+      media: [
+        { type: 'video', file: 'saturn-hexagon.mp4', label: 'Hexagon in infrared', credit: 'NASA/JPL-Caltech/University of Arizona', source: 'https://images.nasa.gov/details/PIA17654', sourceLabel: 'PIA17654', note: 'Cassini infrared movie of the hexagon, looped. 11 s, silent.' },
+        { type: 'image', file: 'saturn-hexagon-2.jpg', label: 'Night-time hexagon', credit: 'NASA/JPL/University of Arizona', source: 'https://images.nasa.gov/details/PIA09186', sourceLabel: 'PIA09186' },
+      ],
     },
     {
       id: 'saturn-cassini-division', title: 'The Cassini Division', kicker: 'A gap in the rings',
@@ -126,6 +166,9 @@ export const planetFeatures = {
       caption: 'The dark gap between the bright B ring and the dimmer A ring is almost as wide as the planet Mercury. Moons clear and sculpt these lanes as they orbit.',
       credit: 'NASA/JPL-Caltech/Space Science Institute',
       source: 'https://images.nasa.gov/details/PIA18365', sourceLabel: 'NASA · PIA18365',
+      media: [
+        { type: 'image', file: 'saturn-cassini-division-2.jpg', label: 'The division up close', credit: 'NASA/JPL/Space Science Institute', source: 'https://images.nasa.gov/details/PIA06092', sourceLabel: 'PIA06092' },
+      ],
     },
   ],
   uranus: [
@@ -142,6 +185,9 @@ export const planetFeatures = {
       caption: 'Voyager 2 photographed Uranus’s rings backlit by the Sun in January 1986. Nine were known then; more have been found since.',
       credit: 'NASA/JPL',
       source: 'https://images.nasa.gov/details/PIA01977', sourceLabel: 'NASA · PIA01977',
+      media: [
+        { type: 'image', file: 'uranus-rings-2.jpg', label: 'Nine rings, two moons', credit: 'NASA/JPL', source: 'https://images.nasa.gov/details/PIA01976', sourceLabel: 'PIA01976' },
+      ],
     },
     {
       id: 'uranus-crescent', title: 'A crescent farewell', kicker: 'A view from Earth’s direction',
@@ -158,6 +204,9 @@ export const planetFeatures = {
       caption: 'Voyager 2’s last close look at the Great Dark Spot, 45 hours before closest approach in 1989. Feathery white clouds ride the edge of the storm.',
       credit: 'NASA/JPL',
       source: 'https://images.nasa.gov/details/PIA00052', sourceLabel: 'NASA · PIA00052',
+      media: [
+        { type: 'image', file: 'neptune-dark-spot-2.jpg', label: 'The spot over 36 hours', credit: 'NASA/JPL', source: 'https://images.nasa.gov/details/PIA00047', sourceLabel: 'PIA00047' },
+      ],
     },
     {
       id: 'neptune-storms', title: 'Fast-moving weather', kicker: 'Storms that come and go',
@@ -165,6 +214,9 @@ export const planetFeatures = {
       caption: 'Two Voyager 2 images combined: the Great Dark Spot at the top, a second dark spot below, and the bright white cloud nicknamed the Scooter between them.',
       credit: 'NASA/JPL',
       source: 'https://images.nasa.gov/details/PIA00049', sourceLabel: 'NASA · PIA00049',
+      media: [
+        { type: 'image', file: 'neptune-storms-2.jpg', label: 'The Scooter', credit: 'NASA/JPL', source: 'https://images.nasa.gov/details/PIA01142', sourceLabel: 'PIA01142' },
+      ],
     },
     {
       id: 'neptune-haze', title: 'A blanket of haze', kicker: 'False-colour Voyager view',
@@ -217,12 +269,9 @@ export const planetFeatures = {
       id: 'sun-prominence', title: 'A prominence at the edge', kicker: 'Plasma held by magnetic fields',
       image: 'sun-prominence.jpg',
       caption: 'A prominence is a loop of cooler plasma held above the Sun’s surface by magnetic fields. The still here is SDO’s view of one at the limb on 25-26 June 2017. The clip shows the “Phoenix” eruption of 21 April 2015, when a wing-like prominence lifted off over about six hours, seen in 171 (gold) and 304 (orange) angstrom light.',
-      video: {
-        file: 'sun-prominence-2015.mp4',
-        credit: 'NASA/GSFC/Solar Dynamics Observatory',
-        source: 'https://images.nasa.gov/details/GSFC_20150501_SDO_m11864_Phoenix', sourceLabel: 'Phoenix eruption',
-        note: '25-second silent excerpt of NASA Goddard’s “Phoenix Prominence Eruption” video.',
-      },
+      media: [
+        { type: 'video', file: 'sun-prominence-2015.mp4', label: 'Phoenix eruption', credit: 'NASA/GSFC/Solar Dynamics Observatory', source: 'https://images.nasa.gov/details/GSFC_20150501_SDO_m11864_Phoenix', sourceLabel: 'Phoenix eruption', note: '25-second silent excerpt of NASA Goddard’s “Phoenix Prominence Eruption” video.' },
+      ],
       credit: 'NASA/GSFC/Solar Dynamics Observatory',
       source: 'https://images.nasa.gov/details/PIA21768', sourceLabel: 'PIA21768',
     },

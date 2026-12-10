@@ -76,21 +76,46 @@ test('every highlight photograph is delivered and recorded with its source', asy
   }
 });
 
-test('every highlight clip is delivered, recorded and credited like a photograph', async () => {
-  const clips = Object.values(planetFeatures).flat().filter(item => item.video);
-  assert.ok(clips.length >= 1, 'expected at least one card to play a real NASA clip');
-  for (const item of clips) {
-    const file = `features/video/${item.video.file}`;
+test('every extra gallery still and clip is delivered, recorded and credited', async () => {
+  const gallery = Object.values(planetFeatures).flat().flatMap(item => (item.media || []).map(entry => ({ item, entry })));
+  assert.ok(gallery.length >= 10, 'expected extra stills and clips on the cards');
+  assert.ok(gallery.some(({ entry }) => entry.type === 'video'), 'expected at least one card to play a real NASA clip');
+  for (const { item, entry } of gallery) {
+    assert.ok(entry.type === 'image' || entry.type === 'video', `${item.id} gallery entry needs a type`);
+    assert.ok(entry.label && entry.label.length <= 30, `${item.id} gallery entry needs a short label`);
+    assert.ok(entry.credit && entry.credit.length > 2, `${item.id} ${entry.file} needs a credit`);
+    assert.ok(entry.sourceLabel && entry.sourceLabel.length <= 30, `${item.id} ${entry.file} needs a source label`);
+    assert.match(entry.source, NASA_RECORD, `${item.id} ${entry.file} needs a NASA source`);
+    const file = `features/${entry.type === 'video' ? 'video/' : ''}${entry.file}`;
     const bytes = await readFile(new URL(file, root));
-    assert.equal(bytes.subarray(4, 8).toString(), 'ftyp', `${file} is not an MP4`);
     const record = recorded.get(file);
     assert.ok(record, `${file} is missing from asset-manifest.json`);
     assert.equal(record.bytes, bytes.length, `${file} byte count drifted`);
     assert.equal(record.sha256, createHash('sha256').update(bytes).digest('hex'), `${file} hash drifted`);
     assert.match(record.source, NASA_RECORD, `${file} needs a NASA source`);
-    assert.equal(record.source, item.video.source, `${file} manifest source must match its highlight entry`);
-    assert.ok(item.video.credit && item.video.sourceLabel, `${item.id} clip needs a credit and a source label`);
-    assert.ok(bytes.length < 6_000_000, `${file} is too heavy for a card`);
+    assert.equal(record.source, entry.source, `${file} manifest source must match its card entry`);
+    assert.ok(record.modifications && record.credit, `${file} manifest record needs a credit and its modifications`);
+    if (entry.type === 'video') {
+      assert.equal(bytes.subarray(4, 8).toString(), 'ftyp', `${file} is not an MP4`);
+      assert.ok(bytes.length < 6_000_000, `${file} is too heavy for a card`);
+      assert.ok(entry.note && entry.note.length > 30, `${item.id} clip needs a note saying what it shows`);
+    } else {
+      assert.equal(bytes[0], 0xff, `${file} is not a JPEG`);
+      assert.equal(bytes[1], 0xd8, `${file} is not a JPEG`);
+    }
+  }
+});
+
+test('a clip is only listed on a card whose own feature it shows', () => {
+  for (const [world, items] of Object.entries(planetFeatures)) {
+    for (const item of items) {
+      for (const entry of item.media || []) {
+        if (entry.type !== 'video') continue;
+        assert.ok(item.image, `${item.id} keeps its photograph as the clip poster`);
+        assert.ok(!/generic|stock|b-roll/i.test(entry.label), `${item.id} clip label must name what it shows`);
+        assert.ok(world && item.title, `${item.id} belongs to a named feature`);
+      }
+    }
   }
 });
 

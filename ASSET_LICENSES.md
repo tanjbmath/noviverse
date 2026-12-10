@@ -72,3 +72,39 @@ The markers these photos open are placed on illustrated globes and dioramas for 
 | `public/features/earth-himalayas.jpg` | NASA. [sts066-158-181](https://images.nasa.gov/details/sts066-158-181). | Real NASA photograph used under the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/); educational use, credit shown on the card. Resized to 1400 px max on the long edge, stripped of metadata, re-encoded JPEG quality 82. No cropping or colour change. |
 | `public/features/earth-nile-at-night.jpg` | NASA Earth Observatory. [GSFC_20171208_Archive_e001586](https://images.nasa.gov/details/GSFC_20171208_Archive_e001586). | Real NASA photograph used under the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/); educational use, credit shown on the card. Resized to 1400 px max on the long edge, stripped of metadata, re-encoded JPEG quality 82. No cropping or colour change. |
 | `public/features/video/sun-prominence-2015.mp4` | NASA/GSFC/Solar Dynamics Observatory. [Phoenix Prominence Eruption](https://images.nasa.gov/details/GSFC_20150501_SDO_m11864_Phoenix). | Real NASA video used under the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/); educational use, credit shown on the card. 25-second silent excerpt, re-encoded H.264 1280x720 CRF 25, audio removed, faststart. No cropping or colour change. |
+
+## Planet card galleries and clips · 10 December 2026
+
+Every feature card is now a small gallery: the feature's own photograph, then any extra NASA stills and clips it has. `src/data/features.js` lists each extra item in a `media` array with its type, a short label, the credit, the NASA library record and a note for a clip. `public/asset-manifest.json` records the same files with byte size and SHA-256, and `npm run assets:verify` checks them.
+
+The extra stills are real NASA photographs of the same feature the card already describes, downloaded from the NASA Image and Video Library and resized to 1400 px max on the long edge, re-encoded JPEG quality 82, no cropping or colour change:
+
+| Asset | Origin / credit | NASA record |
+| --- | --- | --- |
+| `public/features/mercury-caloris-2.jpg` | NASA/JPL — Mariner 10 photomosaic of Caloris Basin | [PIA03102](https://images.nasa.gov/details/PIA03102) |
+| `public/features/mercury-hokusai-2.jpg` | NASA/JHU APL/Carnegie — MESSENGER MDIS image of Hokusai and its rays | [GSFC_20171208_Archive_e001354](https://images.nasa.gov/details/GSFC_20171208_Archive_e001354) |
+| `public/features/venus-maat-mons-2.jpg` | NASA/JPL — Magellan 3-D perspective of Maat Mons | [PIA00106](https://images.nasa.gov/details/PIA00106) |
+| `public/features/mars-olympus-mons-2.jpg` | NASA/JPL/USGS — digital mosaic of Olympus Mons | [PIA00300](https://images.nasa.gov/details/PIA00300) |
+| `public/features/mars-valles-marineris-2.jpg` | NASA/JPL/Arizona State University — Valles Marineris mosaic | [PIA06926](https://images.nasa.gov/details/PIA06926) |
+| `public/features/mars-gale-crater-2.jpg` | NASA/JPL-Caltech/ESA/DLR/FU Berlin/MSSS — Mount Sharp inside Gale crater | [PIA15292](https://images.nasa.gov/details/PIA15292) |
+| `public/features/mars-polar-cap-2.jpg` | JPL/NASA/STScI — seasonal changes in the north polar cap | [PIA01247](https://images.nasa.gov/details/PIA01247) |
+| `public/features/jupiter-great-red-spot-2.jpg` | NASA/JPL-Caltech/SwRI/MSSS, processing by Björn Jónsson — JunoCam true colour | [PIA21775](https://images.nasa.gov/details/PIA21775) |
+| `public/features/jupiter-belts-2.jpg` | NASA/JPL-Caltech — Galileo false-colour belt-zone boundary | [PIA01116](https://images.nasa.gov/details/PIA01116) |
+| `public/features/jupiter-polar-cyclones-2.jpg` | NASA/JPL-Caltech/SwRI/ASI/INAF/JIRAM — south pole cyclones, 2017 | [PIA23556](https://images.nasa.gov/details/PIA23556) |
+| `public/features/saturn-rings-2.jpg` | NASA/JPL — Voyager 2 view of the rings | [PIA02241](https://images.nasa.gov/details/PIA02241) |
+| `public/features/saturn-hexagon-2.jpg` | NASA/JPL/University of Arizona — night-time view of the hexagon | [PIA09186](https://images.nasa.gov/details/PIA09186) |
+| `public/features/saturn-cassini-division-2.jpg` | NASA/JPL/Space Science Institute — the Cassini Division | [PIA06092](https://images.nasa.gov/details/PIA06092) |
+| `public/features/uranus-rings-2.jpg` | NASA/JPL — Voyager 2 view of the rings and two shepherd moons | [PIA01976](https://images.nasa.gov/details/PIA01976) |
+| `public/features/neptune-dark-spot-2.jpg` | NASA/JPL — Voyager 2 sequence of the Great Dark Spot over 36 hours | [PIA00047](https://images.nasa.gov/details/PIA00047) |
+| `public/features/neptune-storms-2.jpg` | NASA/JPL — Voyager 2 view of Neptune and the Scooter | [PIA01142](https://images.nasa.gov/details/PIA01142) |
+
+The four clips are short silent excerpts, re-encoded H.264 with `faststart`, and each sits only on a card whose feature it shows:
+
+| Asset | What it shows | Origin / credit | NASA record |
+| --- | --- | --- | --- |
+| `public/features/video/jupiter-great-red-spot.mp4` | The Great Red Spot itself: a JunoCam still of the spot animated with winds measured by Voyager and Earth-based telescopes | NASA/JPL-Caltech/SwRI/MSSS; image processing Gerald Eichstädt and Justin Cowart; animation Shawn Ewald and Andrew Ingersoll | [PIA22178](https://images.nasa.gov/details/PIA22178) |
+| `public/features/video/jupiter-belts.mp4` | Jupiter's belts, zones and the jet streams between them — a NASA animation, not a photograph | NASA/JPL-Caltech/SSI/Weizmann Institute of Science | [PIA24964](https://images.nasa.gov/details/PIA24964) |
+| `public/features/video/jupiter-polar-cyclones.mp4` | The south polar cyclones in Juno JIRAM infrared, with the forces that hold them in place drawn on | NASA/JPL-Caltech/SwRI/ASI/INAF/JIRAM | [PIA24969](https://images.nasa.gov/details/PIA24969) |
+| `public/features/video/saturn-hexagon.mp4` | The hexagon in Cassini infrared, looped | NASA/JPL-Caltech/University of Arizona | [PIA17654](https://images.nasa.gov/details/PIA17654) |
+
+Nothing here is generated artwork. The two Jupiter animations and the JIRAM clip are NASA data visualisations, labelled as animations on the card and in the manifest rather than presented as footage. No clip is labelled with a feature it does not show: Mercury, Venus, Mars, Uranus and Neptune keep their stills, because the only material found for those features was artist's concepts, diagrams of something else, or imagery too low in resolution to read on a card.

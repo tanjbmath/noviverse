@@ -5,6 +5,30 @@ import { discoveries, sources } from '../data/discoveries.js';
 import { planetFeatures } from '../data/features.js';
 import { wonders } from '../data/wonders.js';
 
+// One card's media: the feature's own photograph first, then whatever extra
+// stills and clips it carries. A clip always keeps that photograph as its poster
+// and as the fallback, so a card still reads if the video never loads.
+const featureMedia = item => [
+  { type: 'image', file: item.image, label: 'NASA photograph', credit: item.credit, source: item.source, sourceLabel: item.sourceLabel },
+  ...(item.media || []),
+];
+
+const gallerySlide = (entry, index, total, item) => {
+  const base = import.meta.env.BASE_URL;
+  const position = `${index + 1} of ${total}`;
+  if (entry.type === 'video') {
+    return `<figure class="gallery-slide" data-media="video" aria-roledescription="slide" aria-label="Clip ${position}: ${entry.label}">
+            <div class="gallery-frame"><video class="gallery-video" poster="${base}features/${item.image}" muted loop playsinline preload="none" data-src="${base}features/video/${entry.file}" aria-label="NASA clip: ${entry.label}"></video><span class="gallery-badge" aria-hidden="true">NASA CLIP</span></div>
+            <button type="button" class="gallery-play" aria-label="Play the NASA clip: ${entry.label}"><span class="play-glyph" aria-hidden="true"></span><span class="play-label">Play NASA clip</span></button>
+            <figcaption class="gallery-credit"><b>${entry.label}</b> · ${entry.credit} · <a href="${entry.source}" target="_blank" rel="noopener noreferrer">${entry.sourceLabel}</a>${entry.note ? `<br>${entry.note}` : ''}</figcaption>
+          </figure>`;
+  }
+  return `<figure class="gallery-slide" data-media="image" aria-roledescription="slide" aria-label="Photograph ${position}: ${entry.label}">
+            <img class="gallery-image" src="${base}features/${entry.file}" alt="NASA photograph of ${item.title}: ${entry.label}" loading="lazy" decoding="async">
+            <figcaption class="gallery-credit"><b>${entry.label}</b> · ${entry.credit} · <a href="${entry.source}" target="_blank" rel="noopener noreferrer">${entry.sourceLabel}</a></figcaption>
+          </figure>`;
+};
+
 // Presentation text for each world's ground-level (or cloud-deck) field site.
 const FIELD_META = {
   mercury: { title: 'Hello, Mercury.', copy: 'Tap a glowing node.<br>Craters, cliffs and shadowed ice.', chip: 'MERCURY · SURFACE FIELD SITE', note: 'Artistic Mercury diorama · Novi’s hovercraft is fictional. <span>Geography & travel compressed. Features are representative.</span>', overview: 'Mercury overview', landLabel: 'Touch down on Mercury', landHint: 'Or tap Mercury once more to land. Explore the basin, the great cliff and the shadowed ice.' },
@@ -298,6 +322,9 @@ export class Interface {
     this.status(`Viewing ${d.title} surface close-up.`);
     this.actions.track?.('surface', id);
   }
+  // A card is a small gallery: the feature's own photograph, then any extra NASA
+  // stills and clips it has. Swipe, scroll, or use the arrows; a clip shows its
+  // poster frame with a play button under the picture and never starts on its own.
   showFeature(planetId, featureId) {
     const item = (planetFeatures[planetId] || []).find(feature => feature.id === featureId);
     const planet = FEATURE_WORLDS[planetId] ? null : discoveries[planetId];
@@ -308,43 +335,109 @@ export class Interface {
     this.hideFeatureStrip();
     this.previousFocus = document.activeElement;
     this.elements['location-chip'].textContent = FEATURE_WORLDS[planetId]?.chip || `SOLAR SYSTEM · ${name.toUpperCase()}`;
+    const media = featureMedia(item);
+    const clips = media.filter(entry => entry.type === 'video').length;
+    const stills = media.length - clips;
+    const kind = clips && stills ? `PHOTOS + VIDEO` : clips ? 'VIDEO' : stills > 1 ? `PHOTOS · ${stills}` : 'IMAGE';
+    const many = media.length > 1;
     this.elements.discovery.innerHTML = `<div class="discovery-top"><span class="discovery-symbol">${icon('planet')}</span><button class="tool" data-action="close-discovery" aria-label="Back to ${name} overview">${icon('close')}</button></div>
-      ${item.video
-        ? `<video class="feature-video" poster="${import.meta.env.BASE_URL}features/${item.image}" muted loop playsinline preload="none" aria-label="NASA video: ${item.title}"><source src="${import.meta.env.BASE_URL}features/video/${item.video.file}" type="video/mp4"></video>
-      <p class="feature-credit">Video: ${item.video.credit} · <a href="${item.video.source}" target="_blank" rel="noopener noreferrer">${item.video.sourceLabel}</a><br>Still: ${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>`
-        : `<img class="feature-shot" src="${import.meta.env.BASE_URL}features/${item.image}" alt="NASA photograph: ${item.title}" loading="lazy" decoding="async">
-      <p class="feature-credit">${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>`}
-      <p class="eyebrow">${name.toUpperCase()} · ${item.video ? 'REAL NASA VIDEO' : 'REAL NASA IMAGE'}</p><h2 tabindex="-1">${item.title}</h2>
+      <div class="feature-gallery${many ? ' is-multi' : ''}" data-gallery>
+        <div class="gallery-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="NASA media for ${item.title}, ${media.length} ${media.length === 1 ? 'item' : 'items'}">
+          ${media.map((entry, index) => gallerySlide(entry, index, media.length, item)).join('')}
+        </div>
+        ${many ? `<div class="gallery-controls">
+          <button type="button" class="gallery-arrow" data-gallery-step="-1" aria-label="Previous item">‹</button>
+          <span class="gallery-dots" role="tablist" aria-label="Choose an item">${media.map((entry, index) => `<button type="button" class="gallery-dot${index ? '' : ' is-active'}" role="tab" data-gallery-dot="${index}" aria-selected="${index === 0}" aria-label="${index + 1} of ${media.length}: ${entry.label}"></button>`).join('')}</span>
+          <span class="gallery-count" aria-hidden="true">1 / ${media.length}</span>
+          <button type="button" class="gallery-arrow" data-gallery-step="1" aria-label="Next item">›</button>
+        </div>` : ''}
+      </div>
+      <p class="eyebrow">${name.toUpperCase()} · REAL NASA ${kind}</p><h2 tabindex="-1">${item.title}</h2>
       <p class="feature-kicker">${item.kicker}</p>
       <p>${item.caption}</p>
       <button class="text-button" data-action="back">${icon('back')}${FEATURE_WORLDS[planetId]?.back || `Back to ${name}`}</button>`;
-    // A clip is fetched only now, when its card opens: nothing on first load. It
-    // stays muted and inline, and skips autoplay when the connection asks to save data.
-    const clip = this.elements.discovery.querySelector('.feature-video');
-    if (clip) {
-      clip.muted = true;
-      if (!navigator.connection?.saveData) { const played = clip.play(); played?.catch(() => {}); }
-      clip.addEventListener('click', () => { if (clip.paused) clip.play()?.catch(() => {}); else clip.pause(); });
-    }
+    const gallery = this.elements.discovery.querySelector('[data-gallery]');
+    if (gallery) this.wireGallery(gallery, media);
     this.elements.discovery.classList.add('feature-open');
     this.elements.discovery.hidden = false;
     document.body.classList.add('discovering');
     this.elements.discovery.querySelector('h2').focus({ preventScroll: true });
     this.elements.discovery.scrollTop = 0;
-    this.status(`${item.title}. Real NASA ${item.video ? 'video' : 'photograph'}.`);
+    this.status(`${item.title}. ${media.length} real NASA ${media.length === 1 ? 'item' : 'items'}.`);
+  }
+  // Wires one card's gallery: arrows, dots, keyboard, and the play button that
+  // starts a clip only when it is tapped. A clip's file is fetched on that tap.
+  wireGallery(gallery, media) {
+    const track = gallery.querySelector('.gallery-track');
+    const slides = [...track.querySelectorAll('.gallery-slide')];
+    const dots = [...gallery.querySelectorAll('.gallery-dot')];
+    const count = gallery.querySelector('.gallery-count');
+    if (!slides.length) return;
+    let index = 0;
+    const setActive = next => {
+      index = next;
+      dots.forEach((dot, i) => { dot.classList.toggle('is-active', i === next); dot.setAttribute('aria-selected', String(i === next)); });
+      if (count) count.textContent = `${next + 1} / ${slides.length}`;
+      slides.forEach((slide, i) => { if (i !== next) slide.querySelector('.gallery-video')?.pause(); });
+    };
+    const go = next => {
+      const target = Math.max(0, Math.min(slides.length - 1, next));
+      track.scrollTo({ left: slides[target].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      setActive(target);
+    };
+    const sync = () => {
+      const left = track.scrollLeft;
+      let best = 0;
+      let gap = Infinity;
+      slides.forEach((slide, i) => { const d = Math.abs(slide.offsetLeft - track.offsetLeft - left); if (d < gap) { gap = d; best = i; } });
+      if (best !== index) setActive(best);
+    };
+    track.addEventListener('scroll', () => { clearTimeout(this.galleryTimer); this.galleryTimer = setTimeout(sync, 90); }, { passive: true });
+    track.addEventListener('keydown', event => {
+      if (event.key === 'ArrowRight') { event.preventDefault(); go(index + 1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); go(index - 1); }
+    });
+    gallery.querySelectorAll('[data-gallery-step]').forEach(button => {
+      button.addEventListener('click', () => go(index + Number(button.dataset.galleryStep)));
+    });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+    slides.forEach((slide, i) => {
+      const clip = slide.querySelector('.gallery-video');
+      if (!clip) return;
+      const button = slide.querySelector('.gallery-play');
+      const label = button.querySelector('.play-label');
+      const toggle = () => {
+        if (!clip.paused) { clip.pause(); return; }
+        if (!clip.getAttribute('src')) clip.src = clip.dataset.src;
+        clip.muted = true;
+        clip.play()?.catch(() => {});
+      };
+      button.addEventListener('click', toggle);
+      clip.addEventListener('click', toggle);
+      clip.addEventListener('play', () => {
+        slide.classList.add('is-playing');
+        label.textContent = 'Pause clip';
+        button.setAttribute('aria-label', `Pause the NASA clip: ${media[i].label}`);
+      });
+      clip.addEventListener('pause', () => {
+        slide.classList.remove('is-playing');
+        label.textContent = 'Play NASA clip';
+        button.setAttribute('aria-label', `Play the NASA clip: ${media[i].label}`);
+      });
+    });
+    setActive(0);
   }
   hideDiscovery() {
     this.activeDiscovery = null;
     this.activeFeature = null;
     this.highlightSuppressed = false;
-    // A clip must stop when its card closes: the card is hidden, not unloaded.
-    const clip = this.elements.discovery.querySelector('.feature-video');
-    if (clip) {
+    // Every clip stops and drops its bytes when its card closes: the card is
+    // hidden rather than unloaded, so a playing video would otherwise keep decoding.
+    this.elements.discovery.querySelectorAll('.gallery-video').forEach(clip => {
       clip.pause();
-      clip.querySelectorAll('source').forEach(source => source.remove());
       clip.removeAttribute('src');
       clip.load();
-    }
+    });
     this.elements.discovery.classList.remove('feature-open');
     this.elements.discovery.hidden = true;
     document.body.classList.remove('discovering');

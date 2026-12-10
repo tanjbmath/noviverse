@@ -118,10 +118,7 @@ dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
 .feature-list li b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid #9bf4d859;color:var(--mint);font-size:10px;font-weight:650;flex:none}
 .feature-list li small{font-size:10px;color:#8ba4b6;text-align:right;flex:none;max-width:52%}
 .feature-note{display:block;font-size:10px;line-height:1.6;color:#7f95a9;margin-top:10px}
-.feature-shot{width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:13px;border:1px solid #a7d9e436;background:#0a1522;display:block;margin-bottom:16px}
 .feature-kicker{font-size:12px!important;color:#9db4c6!important;margin:-12px 0 16px!important;letter-spacing:.2px}
-.feature-credit{font-size:10px!important;line-height:1.6!important;color:#8ba4b6!important;margin:0 0 18px!important}
-.feature-credit a{font-size:10px}
 @media(max-width:759px){.discovery.feature-open{height:72dvh}}
 
 /* Moon, Sun and Earth: the same numbered highlights, with the list as a compact
@@ -145,6 +142,30 @@ dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
   .feature-strip .feature-note{display:none}
 }
 
-/* A feature card can play a real NASA clip instead of the still: the still stays
-   as the poster and as the fallback if the video never loads. */
-.feature-video{width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:13px;border:1px solid #a7d9e436;background:#0a1522;display:block;margin-bottom:16px;cursor:pointer}
+/* A feature card is a small gallery: swipe, scroll or use the arrows to move
+   between the NASA stills and clips a feature has. A clip shows its poster frame
+   with a play button under the picture, so nothing starts playing on its own. */
+.feature-gallery{margin:0 0 18px}
+.gallery-track{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:13px}
+.gallery-track::-webkit-scrollbar{display:none}
+.gallery-track:focus-visible{outline:2px solid #9bf4d880;outline-offset:3px}
+.gallery-slide{flex:0 0 100%;scroll-snap-align:center;margin:0;display:flex;flex-direction:column;min-width:0}
+.gallery-frame{position:relative;display:grid;place-items:center;background:#0a1522;border:1px solid #a7d9e436;border-radius:13px;overflow:hidden}
+.gallery-image{width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:13px;border:1px solid #a7d9e436;background:#0a1522;display:block}
+.gallery-video{width:100%;height:auto;max-height:44vh;object-fit:contain;background:#0a1522;display:block;cursor:pointer}
+.gallery-badge{position:absolute;top:8px;left:8px;padding:3px 7px;border-radius:999px;background:#0a1622cc;border:1px solid #9bf4d859;color:var(--mint);font-size:8.5px;letter-spacing:1.2px;font-weight:650}
+.gallery-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:9px 12px;border:1px solid #9bf4d866;border-radius:11px;background:#10243a;color:#e6f1f4;font-size:12.5px;font-weight:600;letter-spacing:.2px;cursor:pointer;transition:border-color .18s,background .18s}
+.gallery-play:hover,.gallery-play:focus-visible{border-color:#9bf4d8cc;background:#14304d}
+.play-glyph{display:block;width:0;height:0;border-left:9px solid var(--mint);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.gallery-slide.is-playing .play-glyph{width:9px;height:11px;border:0;border-left:3px solid var(--mint);border-right:3px solid var(--mint)}
+.gallery-credit{font-size:10px;line-height:1.6;color:#8ba4b6;margin:9px 2px 0}
+.gallery-credit b{color:#b9cbd8;font-weight:600}
+.gallery-credit a{font-size:10px}
+.gallery-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.gallery-arrow{width:30px;height:30px;border-radius:50%;border:1px solid #a7d9e440;background:#0d1c2a;color:#dfeef2;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.gallery-arrow:hover,.gallery-arrow:focus-visible{border-color:#9bf4d8b0;color:#fff}
+.gallery-dots{display:flex;align-items:center;gap:6px}
+.gallery-dot{flex:none;width:7px;height:7px;min-height:0;padding:0;border-radius:50%;border:1px solid #9bf4d873;background:transparent;cursor:pointer;transition:background .18s,transform .18s}
+.gallery-dot.is-active{background:var(--mint);transform:scale(1.25)}
+.gallery-count{font-size:10px;color:#8ba4b6;letter-spacing:.5px}
+@media(max-width:759px){.gallery-image,.gallery-video{max-height:36vh}}
