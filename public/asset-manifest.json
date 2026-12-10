@@ -485,6 +485,18 @@
       "usage": "NASA educational/informational media usage permission; no endorsement implied",
       "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
       "modifications": "Resized to 1400 px max on the long edge, stripped of metadata, re-encoded JPEG quality 82. No cropping or colour change."
+    },
+    {
+      "file": "features/video/sun-prominence-2015.mp4",
+      "sha256": "e4f0d3e94ed06a79840eb1e237aa5e58357840da0c6c702e17fcf7a328774f31",
+      "bytes": 2884005,
+      "title": "Phoenix Prominence Eruption (25-second excerpt)",
+      "credit": "NASA/GSFC/Solar Dynamics Observatory",
+      "source": "https://images.nasa.gov/details/GSFC_20150501_SDO_m11864_Phoenix",
+      "download": "https://images-assets.nasa.gov/video/GSFC_20150501_SDO_m11864_Phoenix/GSFC_20150501_SDO_m11864_Phoenix~orig.mp4",
+      "usage": "NASA educational/informational media usage permission; no endorsement implied",
+      "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "modifications": "25-second excerpt of NASA Goddard's 'Phoenix Prominence Eruption' video, re-encoded H.264 1280x720 at CRF 25 with the audio track removed and faststart. No cropping or colour change."
     }
   ]
 }

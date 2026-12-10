@@ -23,7 +23,9 @@ for (const prefix of ['', 'dist/']) {
   const published = JSON.parse(await readFile(new URL('asset-manifest.json', folder), 'utf8'));
   for (const asset of published.assets.filter(entry => entry.file.startsWith('features/'))) {
     const image = await readFile(new URL(asset.file, folder));
-    assert.ok(image.length === asset.bytes && image[0] === 0xff && image[1] === 0xd8, `Missing highlight photograph ${asset.file}`);
+    const isClip = asset.file.endsWith('.mp4');
+    const intact = isClip ? image.subarray(4, 8).toString() === 'ftyp' : image[0] === 0xff && image[1] === 0xd8;
+    assert.ok(image.length === asset.bytes && intact, `Missing highlight ${isClip ? 'clip' : 'photograph'} ${asset.file}`);
   }
   const manifest = await readFile(new URL('asset-manifest.json', folder), 'utf8');
   assert.equal(manifest, await readFile(new URL('public/asset-manifest.json', root), 'utf8'), 'Published manifest must match source');

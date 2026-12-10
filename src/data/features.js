@@ -216,7 +216,13 @@ export const planetFeatures = {
     {
       id: 'sun-prominence', title: 'A prominence at the edge', kicker: 'Plasma held by magnetic fields',
       image: 'sun-prominence.jpg',
-      caption: 'Over less than a day in June 2017, a prominence at the edge of the Sun churned and streamed, its charged particles pushed around by strong magnetic forces. Seen in extreme ultraviolet light, the arch rose several times the size of Earth.',
+      caption: 'A prominence is a loop of cooler plasma held above the Sun’s surface by magnetic fields. The still here is SDO’s view of one at the limb on 25-26 June 2017. The clip shows the “Phoenix” eruption of 21 April 2015, when a wing-like prominence lifted off over about six hours, seen in 171 (gold) and 304 (orange) angstrom light.',
+      video: {
+        file: 'sun-prominence-2015.mp4',
+        credit: 'NASA/GSFC/Solar Dynamics Observatory',
+        source: 'https://images.nasa.gov/details/GSFC_20150501_SDO_m11864_Phoenix', sourceLabel: 'Phoenix eruption',
+        note: '25-second silent excerpt of NASA Goddard’s “Phoenix Prominence Eruption” video.',
+      },
       credit: 'NASA/GSFC/Solar Dynamics Observatory',
       source: 'https://images.nasa.gov/details/PIA21768', sourceLabel: 'PIA21768',
     },

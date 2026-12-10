@@ -76,6 +76,24 @@ test('every highlight photograph is delivered and recorded with its source', asy
   }
 });
 
+test('every highlight clip is delivered, recorded and credited like a photograph', async () => {
+  const clips = Object.values(planetFeatures).flat().filter(item => item.video);
+  assert.ok(clips.length >= 1, 'expected at least one card to play a real NASA clip');
+  for (const item of clips) {
+    const file = `features/video/${item.video.file}`;
+    const bytes = await readFile(new URL(file, root));
+    assert.equal(bytes.subarray(4, 8).toString(), 'ftyp', `${file} is not an MP4`);
+    const record = recorded.get(file);
+    assert.ok(record, `${file} is missing from asset-manifest.json`);
+    assert.equal(record.bytes, bytes.length, `${file} byte count drifted`);
+    assert.equal(record.sha256, createHash('sha256').update(bytes).digest('hex'), `${file} hash drifted`);
+    assert.match(record.source, NASA_RECORD, `${file} needs a NASA source`);
+    assert.equal(record.source, item.video.source, `${file} manifest source must match its highlight entry`);
+    assert.ok(item.video.credit && item.video.sourceLabel, `${item.id} clip needs a credit and a source label`);
+    assert.ok(bytes.length < 6_000_000, `${file} is too heavy for a card`);
+  }
+});
+
 test('highlight markers sit on the camera-facing side of the globe', () => {
   // The planet overview looks at the globe from this direction; the interface hides
   // any marker whose surface normal turns more than about 84 degrees away from it.

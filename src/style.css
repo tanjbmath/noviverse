@@ -144,3 +144,7 @@ dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
   .feature-strip li small{display:none}
   .feature-strip .feature-note{display:none}
 }
+
+/* A feature card can play a real NASA clip instead of the still: the still stays
+   as the poster and as the fallback if the video never loads. */
+.feature-video{width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:13px;border:1px solid #a7d9e436;background:#0a1522;display:block;margin-bottom:16px;cursor:pointer}

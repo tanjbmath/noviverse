@@ -309,23 +309,42 @@ export class Interface {
     this.previousFocus = document.activeElement;
     this.elements['location-chip'].textContent = FEATURE_WORLDS[planetId]?.chip || `SOLAR SYSTEM · ${name.toUpperCase()}`;
     this.elements.discovery.innerHTML = `<div class="discovery-top"><span class="discovery-symbol">${icon('planet')}</span><button class="tool" data-action="close-discovery" aria-label="Back to ${name} overview">${icon('close')}</button></div>
-      <img class="feature-shot" src="${import.meta.env.BASE_URL}features/${item.image}" alt="NASA photograph: ${item.title}" loading="lazy" decoding="async">
-      <p class="feature-credit">${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>
-      <p class="eyebrow">${name.toUpperCase()} · REAL NASA IMAGE</p><h2 tabindex="-1">${item.title}</h2>
+      ${item.video
+        ? `<video class="feature-video" poster="${import.meta.env.BASE_URL}features/${item.image}" muted loop playsinline preload="none" aria-label="NASA video: ${item.title}"><source src="${import.meta.env.BASE_URL}features/video/${item.video.file}" type="video/mp4"></video>
+      <p class="feature-credit">Video: ${item.video.credit} · <a href="${item.video.source}" target="_blank" rel="noopener noreferrer">${item.video.sourceLabel}</a><br>Still: ${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>`
+        : `<img class="feature-shot" src="${import.meta.env.BASE_URL}features/${item.image}" alt="NASA photograph: ${item.title}" loading="lazy" decoding="async">
+      <p class="feature-credit">${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>`}
+      <p class="eyebrow">${name.toUpperCase()} · ${item.video ? 'REAL NASA VIDEO' : 'REAL NASA IMAGE'}</p><h2 tabindex="-1">${item.title}</h2>
       <p class="feature-kicker">${item.kicker}</p>
       <p>${item.caption}</p>
       <button class="text-button" data-action="back">${icon('back')}${FEATURE_WORLDS[planetId]?.back || `Back to ${name}`}</button>`;
+    // A clip is fetched only now, when its card opens: nothing on first load. It
+    // stays muted and inline, and skips autoplay when the connection asks to save data.
+    const clip = this.elements.discovery.querySelector('.feature-video');
+    if (clip) {
+      clip.muted = true;
+      if (!navigator.connection?.saveData) { const played = clip.play(); played?.catch(() => {}); }
+      clip.addEventListener('click', () => { if (clip.paused) clip.play()?.catch(() => {}); else clip.pause(); });
+    }
     this.elements.discovery.classList.add('feature-open');
     this.elements.discovery.hidden = false;
     document.body.classList.add('discovering');
     this.elements.discovery.querySelector('h2').focus({ preventScroll: true });
     this.elements.discovery.scrollTop = 0;
-    this.status(`${item.title}. Real NASA photograph.`);
+    this.status(`${item.title}. Real NASA ${item.video ? 'video' : 'photograph'}.`);
   }
   hideDiscovery() {
     this.activeDiscovery = null;
     this.activeFeature = null;
     this.highlightSuppressed = false;
+    // A clip must stop when its card closes: the card is hidden, not unloaded.
+    const clip = this.elements.discovery.querySelector('.feature-video');
+    if (clip) {
+      clip.pause();
+      clip.querySelectorAll('source').forEach(source => source.remove());
+      clip.removeAttribute('src');
+      clip.load();
+    }
     this.elements.discovery.classList.remove('feature-open');
     this.elements.discovery.hidden = true;
     document.body.classList.remove('discovering');
