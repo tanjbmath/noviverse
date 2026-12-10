@@ -5,6 +5,7 @@ import { disposeScene } from './core/dispose.js';
 import { PlanetSoundEngine } from './core/soundscape.js';
 import { Interface } from './ui/interface.js';
 import { discoveries, LANDABLE_WORLDS } from './data/discoveries.js';
+import { planetFeatures } from './data/features.js';
 import { earthSites, earthRegions } from './data/earth.js';
 import { Progress } from './core/progress.js';
 import { missions, awardStamps, stampCount } from './data/missions.js';
@@ -32,6 +33,7 @@ const ui = new Interface(app, {
   isLogged: id => progress.has(id),
   surfaceCloseup: () => { if (!busy && world?.kind === 'space' && world.visitingPlanet && !world.visitingSurface) surfaceCloseup(world.visitingPlanet); },
   land: () => { if (!busy && world?.kind === 'space' && world.visitingPlanet && world.visitingSurface) touchDown(world.visitingPlanet); },
+  feature: id => openFeature(id),
   wonderActivity: () => { if (!busy && world?.kind === 'wonder') runActivity(`wonder:${world.siteId}`); },
 });
 addEventListener('pointerdown', () => sound.unlock(), { passive: true });
@@ -245,6 +247,15 @@ async function touchDown(id) {
   } catch (error) { if (!signal.aborted) report(error); }
 }
 
+function openFeature(id) {
+  const planet = world?.kind === 'space' ? world.visitingPlanet : null;
+  if (busy || !planet || world.visitingSurface) return;
+  const items = planetFeatures[planet] || [];
+  if (!items.some(item => item.id === id)) return;
+  sound.unlock();
+  ui.showFeature(planet, id);
+}
+
 async function surfaceCloseup(id) {
   if (busy || world?.kind !== 'space' || !SOLAR_PLANET_IDS.has(id)) return;
   const signal = begin(`Descending closer to ${discoveries[id].title}’s surface…`);
@@ -279,6 +290,7 @@ async function surfaceCloseup(id) {
     world.visitingSurface = true;
     settle();
     world.novi.setMoving(true);
+    ui.clearHighlights();
     ui.showSurfaceCloseup(id);
   } catch (error) { if (!signal.aborted) report(error); }
 }
@@ -335,6 +347,7 @@ async function destination(id) {
       world.visitingSurface = false;
       settle();
       world.novi.setMoving(true);
+      ui.planetHighlights(id, planetFeatures[id] || []);
       ui.showDiscovery(id);
       return;
     }
@@ -541,6 +554,11 @@ async function inspect(id) {
 
 async function back() {
   if (busy) return;
+  // A photo card closes back to the planet overview before anything flies away.
+  if (world?.kind === 'space' && world.visitingPlanet && ui.activeFeature) {
+    ui.showDiscovery(world.visitingPlanet);
+    return;
+  }
   if (world?.kind === 'wonder') {
     const signal = begin(world.visiting ? 'Returning to our lookout…' : 'Folding our explorer boots. Returning to the continent…');
     sound.setTarget('earth', { closeup: false });
@@ -627,6 +645,7 @@ async function back() {
       if (signal.aborted) return;
       settle();
       world.novi.setMoving(true);
+      ui.planetHighlights(id, planetFeatures[id] || []);
       ui.showDiscovery(id);
     } catch (error) { if (!signal.aborted) report(error); }
     return;
@@ -646,6 +665,7 @@ async function back() {
       const curve = makeFlightCurve(shipFrom, overview.noviPose.position, startDir, endDir, 0.1);
       world.visitingPlanet = null;
       world.visitingSurface = false;
+      ui.clearHighlights();
       world.novi.setMoving(true);
       const flight = engine.animate(duration(1.35), t => {
         applyFlightPose(world.novi, curve, {
@@ -678,7 +698,7 @@ async function back() {
 
 try {
   engine = new Engine(app, id => world?.kind === 'space' ? destination(id) : inspect(id));
-  engine.onFrame = () => ui.project(engine);
+  engine.onFrame = () => { ui.project(engine); ui.projectHighlights(world?.featureAnchors?.(), engine.camera); };
   engine.onContextLost = () => { operation.abort(); ui.error('The graphics connection was interrupted. Reload to restart from space.'); };
   applyMotion();
   checkMissions();

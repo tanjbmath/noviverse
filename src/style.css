@@ -100,3 +100,26 @@ dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
 @media (max-width:759px){
   .utilities .tool[aria-label="Return to space"]{display:none} /* the NoviVerse logo already goes home */
 }
+
+/* Planet overview: numbered highlight markers on the visited globe, and the
+   real NASA photograph each one opens. */
+.highlights{position:fixed;inset:0;pointer-events:none;z-index:5}
+.highlight{position:absolute;top:0;left:0;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;background:transparent;pointer-events:auto}
+.highlight-dot{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;border:1.5px solid var(--mint);background:#0a1622e6;color:#e2f8f3;font-size:12px;font-weight:650;letter-spacing:0;box-shadow:0 0 0 4px #9bf4d81f,0 0 16px #9bf4d866;transition:box-shadow .18s,transform .18s}
+.highlight:hover .highlight-dot,.highlight:focus-visible .highlight-dot{box-shadow:0 0 0 7px #9bf4d838,0 0 22px #9bf4d8a6;transform:scale(1.06)}
+.highlight-name{display:none}
+@media(min-width:760px){.highlight{display:inline-flex;gap:7px;width:auto;height:auto;padding:6px 12px 6px 7px;border:1px solid #9bf4d840;border-radius:999px;background:#0a1622e0;backdrop-filter:blur(6px);box-shadow:0 6px 20px #0007}.highlight-dot{width:22px;height:22px;font-size:11px;box-shadow:none}.highlight-name{display:block;font-size:11px;letter-spacing:.2px;color:#e4f4f1;white-space:nowrap}}
+.feature-list{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0;padding:14px 0}
+.feature-list .eyebrow{margin-bottom:11px}
+.feature-list ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.feature-list li button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;border:1px solid #a7d9e42e;border-radius:10px;background:#0c1a2733;font-size:14px;color:#e6f1f4}
+.feature-list li button:hover{border-color:#9bf4d86b;background:#12233466}
+.feature-list li span{display:flex;align-items:center;gap:9px}
+.feature-list li b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid #9bf4d859;color:var(--mint);font-size:10px;font-weight:650;flex:none}
+.feature-list li small{font-size:10px;color:#8ba4b6;text-align:right;flex:none;max-width:52%}
+.feature-note{display:block;font-size:10px;line-height:1.6;color:#7f95a9;margin-top:10px}
+.feature-shot{width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:13px;border:1px solid #a7d9e436;background:#0a1522;display:block;margin-bottom:16px}
+.feature-kicker{font-size:12px!important;color:#9db4c6!important;margin:-12px 0 16px!important;letter-spacing:.2px}
+.feature-credit{font-size:10px!important;line-height:1.6!important;color:#8ba4b6!important;border-top:1px solid var(--line);padding-top:12px;margin-top:18px!important}
+.feature-credit a{font-size:10px}
+@media(max-width:759px){.discovery.feature-open{height:66dvh}}

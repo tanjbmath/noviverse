@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { planetFeatures } from '../src/data/features.js';
+import { LANDABLE_WORLDS } from '../src/data/discoveries.js';
+import { HIGHLIGHT_SPREAD } from '../src/scenes/space.js';
+
+const root = new URL('../public/', import.meta.url);
+const manifest = JSON.parse(await readFile(new URL('asset-manifest.json', root), 'utf8'));
+const recorded = new Map(manifest.assets.map(asset => [asset.file, asset]));
+
+test('every world with a field site offers surface highlights', () => {
+  for (const id of LANDABLE_WORLDS) {
+    const items = planetFeatures[id];
+    assert.ok(Array.isArray(items), `${id} has no highlights`);
+    assert.ok(items.length >= 2 && items.length <= HIGHLIGHT_SPREAD.length, `${id} has ${items.length} highlights`);
+  }
+});
+
+test('highlight ids are unique across every world', () => {
+  const ids = Object.values(planetFeatures).flat().map(item => item.id);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('every highlight names itself, explains itself and cites NASA', () => {
+  for (const [planet, items] of Object.entries(planetFeatures)) {
+    for (const item of items) {
+      assert.ok(item.title && item.title.length < 40, `${item.id} needs a short title`);
+      assert.ok(item.kicker && item.kicker.length < 60, `${item.id} needs a kicker`);
+      assert.ok(item.caption && item.caption.length > 80, `${item.id} needs a real caption`);
+      assert.ok(item.credit, `${item.id} needs an image credit`);
+      assert.match(item.source, /^https:\/\/images\.nasa\.gov\/details\/PIA\d+$/, `${item.id} needs a NASA source`);
+      assert.ok(item.source.endsWith(item.sourceLabel.replace('NASA · ', '')), `${item.id} label must match its source`);
+      assert.ok(item.image.endsWith('.jpg'), `${item.id} needs a JPEG photograph`);
+      assert.ok(planetFeatures[planet], `${item.id} belongs to a known planet`);
+    }
+  }
+});
+
+test('every highlight photograph is delivered and recorded with its source', async () => {
+  for (const items of Object.values(planetFeatures)) {
+    for (const item of items) {
+      const file = `features/${item.image}`;
+      const bytes = await readFile(new URL(file, root));
+      assert.equal(bytes[0], 0xff, `${file} is not a JPEG`);
+      assert.equal(bytes[1], 0xd8, `${file} is not a JPEG`);
+      const record = recorded.get(file);
+      assert.ok(record, `${file} is missing from asset-manifest.json`);
+      assert.equal(record.bytes, bytes.length, `${file} byte count drifted`);
+      assert.equal(record.sha256, createHash('sha256').update(bytes).digest('hex'), `${file} hash drifted`);
+      assert.match(record.source, /^https:\/\/images\.nasa\.gov\/details\/PIA\d+$/, `${file} needs a NASA source`);
+      assert.ok(record.credit, `${file} needs a credit`);
+    }
+  }
+});
+
+test('highlight markers sit on the camera-facing side of the globe', () => {
+  // The planet overview looks at the globe from this direction; the interface hides
+  // any marker whose surface normal turns more than about 84 degrees away from it.
+  const camera = { x: 0.36, y: 0.34, z: 0.87 };
+  for (const direction of HIGHLIGHT_SPREAD) {
+    const facing = direction.x * camera.x + direction.y * camera.y + direction.z * camera.z;
+    assert.ok(facing > 0.45, `marker direction faces away from the camera (${facing.toFixed(2)})`);
+  }
+});
