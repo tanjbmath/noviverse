@@ -19,6 +19,12 @@ for (const prefix of ['', 'dist/']) {
       assert.ok(image.length > 10000 && image[0] === 0xff && image[1] === 0xd8, `Missing astronomy map ${name}`);
     }
   }
+  // Every photograph a card can open must ship beside the build it belongs to.
+  const published = JSON.parse(await readFile(new URL('asset-manifest.json', folder), 'utf8'));
+  for (const asset of published.assets.filter(entry => entry.file.startsWith('features/'))) {
+    const image = await readFile(new URL(asset.file, folder));
+    assert.ok(image.length === asset.bytes && image[0] === 0xff && image[1] === 0xd8, `Missing highlight photograph ${asset.file}`);
+  }
   const manifest = await readFile(new URL('asset-manifest.json', folder), 'utf8');
   assert.equal(manifest, await readFile(new URL('public/asset-manifest.json', root), 'utf8'), 'Published manifest must match source');
   // Resolving under a repository subpath must stay under that subpath.
