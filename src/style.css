@@ -153,7 +153,8 @@ dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
 .gallery-frame{position:relative;height:min(44vh,320px);display:grid;place-items:center;background:#0a1522;border:1px solid #a7d9e436;border-radius:13px;overflow:hidden}
 .gallery-image{width:100%;height:min(44vh,320px);object-fit:contain;border-radius:13px;border:1px solid #a7d9e436;background:#0a1522;display:block}
 .gallery-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a1522;display:block;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .18s}
-.gallery-slide.is-playing .gallery-video{opacity:1;pointer-events:auto}
+.gallery-slide.is-playing .gallery-video{opacity:1;pointer-events:auto;transform:scale(1.08)}
+.gallery-slide.is-playing .gallery-still{visibility:hidden}
 .gallery-badge{position:absolute;top:8px;left:8px;padding:3px 7px;border-radius:999px;background:#0a1622cc;border:1px solid #9bf4d859;color:var(--mint);font-size:8.5px;letter-spacing:1.2px;font-weight:650}
 .gallery-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:9px 12px;border:1px solid #9bf4d866;border-radius:11px;background:#10243a;color:#e6f1f4;font-size:12.5px;font-weight:600;letter-spacing:.2px;cursor:pointer;transition:border-color .18s,background .18s}
 .gallery-play:hover,.gallery-play:focus-visible{border-color:#9bf4d8cc;background:#14304d}
