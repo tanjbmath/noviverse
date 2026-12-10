@@ -120,6 +120,6 @@ dialog.game-open{width:min(480px,calc(100% - 20px));padding:22px 20px}
 .feature-note{display:block;font-size:10px;line-height:1.6;color:#7f95a9;margin-top:10px}
 .feature-shot{width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:13px;border:1px solid #a7d9e436;background:#0a1522;display:block;margin-bottom:16px}
 .feature-kicker{font-size:12px!important;color:#9db4c6!important;margin:-12px 0 16px!important;letter-spacing:.2px}
-.feature-credit{font-size:10px!important;line-height:1.6!important;color:#8ba4b6!important;border-top:1px solid var(--line);padding-top:12px;margin-top:18px!important}
+.feature-credit{font-size:10px!important;line-height:1.6!important;color:#8ba4b6!important;margin:0 0 18px!important}
 .feature-credit a{font-size:10px}
-@media(max-width:759px){.discovery.feature-open{height:66dvh}}
+@media(max-width:759px){.discovery.feature-open{height:72dvh}}

@@ -277,10 +277,10 @@ export class Interface {
     this.elements['location-chip'].textContent = `SOLAR SYSTEM · ${planet.title.toUpperCase()}`;
     this.elements.discovery.innerHTML = `<div class="discovery-top"><span class="discovery-symbol">${icon('planet')}</span><button class="tool" data-action="close-discovery" aria-label="Back to ${planet.title} overview">${icon('close')}</button></div>
       <img class="feature-shot" src="${import.meta.env.BASE_URL}features/${item.image}" alt="NASA photograph: ${item.title}" loading="lazy" decoding="async">
+      <p class="feature-credit">${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>
       <p class="eyebrow">${planet.title.toUpperCase()} · REAL NASA IMAGE</p><h2 tabindex="-1">${item.title}</h2>
       <p class="feature-kicker">${item.kicker}</p>
       <p>${item.caption}</p>
-      <p class="feature-credit">${item.credit}<br><a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>
       <button class="text-button" data-action="back">${icon('back')}Back to ${planet.title}</button>`;
     this.elements.discovery.classList.add('feature-open');
     this.elements.discovery.hidden = false;
