@@ -5,6 +5,7 @@ import { createNovi } from '../models/novi.js';
 import { createAsteroidBelt, createPlanetBody } from '../models/planets.js';
 import { createSun } from '../models/sun.js';
 import { atmosphere, starfield } from './shared.js';
+import { planetFeatures } from '../data/features.js';
 
 export const EARTH_ORBIT_SECONDS = 30;
 export const ORBIT_COMPRESSION = 0.55;
@@ -12,6 +13,16 @@ export const ORBIT_COMPRESSION = 0.55;
 export function compressedOrbitPeriod(realPeriodYears) {
   return EARTH_ORBIT_SECONDS * (realPeriodYears ** ORBIT_COMPRESSION);
 }
+
+// Highlight markers sit on the camera-facing side of an illustrated globe.
+// They are placed for the tour, not mapped to real coordinates: the planets are
+// procedural spheres, so a marker says "there is something here", not "here".
+export const HIGHLIGHT_SPREAD = [
+  new THREE.Vector3(-0.34, 0.34, 0.88),
+  new THREE.Vector3(0.30, 0.40, 0.87),
+  new THREE.Vector3(0.34, -0.28, 0.90),
+  new THREE.Vector3(-0.30, -0.34, 0.89),
+].map(direction => direction.normalize());
 
 export const SOLAR_PLANETS = [
   { id: 'mercury', name: 'Mercury', sub: 'Closest rocky world', orbit: 3.3, radius: 0.32, realPeriodYears: 0.2408, period: compressedOrbitPeriod(0.2408), phase: 0.65, spin: 0.04 },
@@ -467,6 +478,18 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
     currentVisitPose() {
       return this.visitingPlanet ? planetOrbitPose(this.visitingPlanet, visitOrbitAngle, visitOrbitDir, this.visitingSurface) : null;
     },
+    // World-space anchors for the highlight markers of the planet we are visiting.
+    featureAnchors() {
+      const id = this.visitingPlanet;
+      const planet = id && planets?.[id], items = id && planetFeatures[id];
+      if (!planet || !items?.length || this.visitingSurface) return null;
+      const center = planet.mesh.getWorldPosition(new THREE.Vector3());
+      return items.map((item, index) => {
+        const direction = HIGHLIGHT_SPREAD[index % HIGHLIGHT_SPREAD.length];
+        const position = planet.spinMesh.localToWorld(direction.clone().multiplyScalar(planet.radius * 1.02));
+        return { id: item.id, position, normal: position.clone().sub(center).normalize(), center: center.clone() };
+      });
+    },
     resize(engine, width = innerWidth, height = innerHeight) {
       lastWidth = width;
       lastHeight = height;
@@ -544,7 +567,9 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
       if (!engine.paused) {
         if (planets) {
           for (const [id, p] of Object.entries(planets)) {
-            const spinFactor = this.visitingSurface && id === this.visitingPlanet ? 0.55 : 1;
+            // The visited globe holds still in the highlight overview so its markers
+            // stay put, then drifts slowly again in the surface close-up.
+            const spinFactor = id === this.visitingPlanet ? (this.visitingSurface ? 0.55 : 0) : 1;
             p.spinMesh.rotation.y += dt * p.spin * spinFactor;
             if (idle) {
               planetPhases[id] = (planetPhases[id] + dt * Math.PI * 2 / p.period) % (Math.PI * 2);
