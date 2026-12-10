@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core';
+const out='/downloads/noviverse-shots';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const browser = await puppeteer.launch({ executablePath:'/usr/bin/google-chrome', headless:true,
+  args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--hide-scrollbars','--autoplay-policy=no-user-gesture-required'] });
+const page=await browser.newPage();
+page.on('pageerror',e=>console.log('PAGEERROR',String(e).slice(0,200)));
+await page.setViewport({width:390,height:844,deviceScaleFactor:2});
+await page.goto('http://127.0.0.1:3000/',{waitUntil:'networkidle2'});
+await page.waitForSelector('[data-destination="sun"]'); await sleep(1200);
+await page.click('[data-action="motion"]'); await sleep(300);
+await page.click('[data-destination="sun"]');
+await page.waitForFunction(()=>document.getElementById('travel').hidden,{timeout:90000}); await sleep(600);
+await page.click('[data-action="motion"]'); await sleep(900);
+await page.click('#feature-strip [data-feature="sun-prominence"]');
+await sleep(10000);
+console.log('t1', JSON.stringify(await page.evaluate(()=>{const v=document.querySelector('.feature-video');return {paused:v.paused,t:+v.currentTime.toFixed(2),w:v.videoWidth,h:v.videoHeight};})));
+await page.screenshot({path:`${out}/22-mobile-sun-video-card.png`});
+await sleep(4000);
+console.log('t2', JSON.stringify(await page.evaluate(()=>{const v=document.querySelector('.feature-video');return {t:+v.currentTime.toFixed(2)};})));
+await page.screenshot({path:`${out}/23-mobile-sun-video-card-later.png`});
+await browser.close();

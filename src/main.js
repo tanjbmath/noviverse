@@ -247,13 +247,28 @@ async function touchDown(id) {
   } catch (error) { if (!signal.aborted) report(error); }
 }
 
+// The world whose highlights are on screen: the visited planet, or the Moon, Sun
+// or Earth while we are standing in their own scene.
+function featureWorld() {
+  if (!world) return null;
+  if (world.kind === 'space') return world.visitingSurface ? null : world.visitingPlanet;
+  return planetFeatures[world.kind] ? world.kind : null;
+}
+
 function openFeature(id) {
-  const planet = world?.kind === 'space' ? world.visitingPlanet : null;
-  if (busy || !planet || world.visitingSurface) return;
-  const items = planetFeatures[planet] || [];
+  const body = featureWorld();
+  if (busy || !body) return;
+  const items = planetFeatures[body] || [];
   if (!items.some(item => item.id === id)) return;
   sound.unlock();
-  ui.showFeature(planet, id);
+  ui.showFeature(body, id);
+}
+
+// Put the markers and the highlight list back after a card closes.
+function restoreHighlights(kind) {
+  if (!planetFeatures[kind] || !world?.featureAnchors) return;
+  ui.planetHighlights(kind, planetFeatures[kind]);
+  ui.featureStrip(kind);
 }
 
 async function surfaceCloseup(id) {
@@ -376,7 +391,7 @@ async function destination(id) {
       const result = await nextPromise;
       if (signal.aborted) { if (result.value) disposeScene(result.value.scene); return; }
       if (result.error) throw result.error;
-      swap(result.value); sound.setTarget('sun', { closeup: false }); world.novi.resetMotion?.(); settle(); ui.status('Welcome to the solar observatory. Tap a glowing node to investigate our star.'); return;
+      swap(result.value); sound.setTarget('sun', { closeup: false }); world.novi.resetMotion?.(); settle(); restoreHighlights('sun'); ui.status('Welcome to the solar observatory. Tap a numbered marker for a real NASA photograph, or a glowing node to investigate our star.'); return;
     }
     if (id === 'earth') {
       const nextPromise = import('./scenes/earth.js').then(m => m.createEarth(engine)).then(value => ({ value }), error => ({ error }));
@@ -403,8 +418,8 @@ async function destination(id) {
       const result = await nextPromise;
       if (signal.aborted) { if (result.value) disposeScene(result.value.scene); return; }
       if (result.error) throw result.error;
-      swap(result.value); sound.setTarget('earth', { closeup: false }); world.novi.resetMotion?.(); ui.earthRegion(null); settle();
-      ui.status('Welcome to Earth. Drag, swipe or scroll to turn the globe. Tap a glowing node to explore the first continent.'); return;
+      swap(result.value); sound.setTarget('earth', { closeup: false }); world.novi.resetMotion?.(); ui.earthRegion(null); settle(); restoreHighlights('earth');
+      ui.status('Welcome to Earth. Drag, swipe or scroll to turn the globe. Tap a numbered marker for a real NASA photograph, or a glowing node to explore the first continent.'); return;
     }
     const nextPromise = import('./scenes/moon.js').then(m => m.createMoon(engine)).then(value => ({ value }), error => ({ error }));
     const shipFrom = world.novi.root.position.clone(), shipTo = world.moon.position.clone().add(new THREE.Vector3(0, 0, 0.9));
@@ -439,7 +454,8 @@ async function destination(id) {
     if (signal.aborted) return;
     world.novi.root.rotation.set(0, -0.5, 0);
     sound.setTarget('moon', { closeup: false });
-    settle(); ui.status('Welcome to the Tycho region. Tap a crater, rock, or the gravity lab. Novi’s hovercraft is fictional.');
+    settle(); restoreHighlights('moon');
+    ui.status('Welcome to the Tycho region. Tap a numbered marker for a real NASA photograph, or a glowing node to explore the ground.');
   } catch (error) { if (!signal.aborted) report(error); }
 }
 
@@ -481,7 +497,7 @@ async function inspect(id) {
       if (!await world.focus(id, engine, duration(1.7), signal)) return;
       ui.world('earth', world.labels); ui.earthRegion(world.region); settle();
       if (world.visiting) { world.novi.setScanning(true); sound.setTarget('earth', { closeup: true }); ui.showDiscovery(id); }
-      else ui.status('Our next continent is ready. Explore a glowing node, or turn the globe to look around.');
+      else { restoreHighlights('earth'); ui.status('Our next continent is ready. Explore a glowing node, or turn the globe to look around.'); }
     } catch (error) { if (!signal.aborted) report(error); }
     return;
   }
@@ -559,6 +575,12 @@ async function back() {
     ui.showDiscovery(world.visitingPlanet);
     return;
   }
+  // Same for the Moon, the Sun and Earth, which show the list rather than a panel.
+  if (world && world.kind !== 'space' && ui.activeFeature) {
+    ui.hideDiscovery();
+    restoreHighlights(world.kind);
+    return;
+  }
   if (world?.kind === 'wonder') {
     const signal = begin(world.visiting ? 'Returning to our lookout…' : 'Folding our explorer boots. Returning to the continent…');
     sound.setTarget('earth', { closeup: false });
@@ -590,7 +612,7 @@ async function back() {
     sound.setTarget('earth', { closeup: false });
     try {
       if (!await world.focus(target, engine, duration(1.2), signal)) return;
-      ui.world('earth', world.labels); ui.earthRegion(world.region); settle();
+      ui.world('earth', world.labels); ui.earthRegion(world.region); settle(); restoreHighlights('earth');
     } catch (error) { if (!signal.aborted) report(error); }
     return;
   }
@@ -610,7 +632,7 @@ async function back() {
     }, signal);
     await engine.view(view.position, view.look, duration(1.2), signal); await flight;
     if (signal.aborted) return;
-    world.visiting = false; settle(); return;
+    world.visiting = false; settle(); restoreHighlights('sun'); return;
   }
   if (world?.kind === 'space' && world.visitingPlanet && world.visitingSurface) {
     const id = world.visitingPlanet;
@@ -693,7 +715,7 @@ async function back() {
   const destination = world.overviewPosition();
   await engine.view(destination, world.overviewLook?.() ?? new THREE.Vector3(0, 0, -0.5), duration(1.2), signal);
   if (signal.aborted) return;
-  world.visiting = false; settle();
+  world.visiting = false; settle(); restoreHighlights(world.kind);
 }
 
 try {

@@ -16,6 +16,14 @@ const FIELD_META = {
   neptune: { title: 'Hello, Neptune.', copy: 'Tap a glowing node.<br>The windiest world. No ground below.', chip: 'NEPTUNE · CLOUD-DECK HOVER', note: 'Artistic Neptune cloud diorama · No solid surface; Novi’s hover is fictional. <span>Clouds & storms are stylized.</span>', overview: 'Neptune overview', landLabel: 'Dive into Neptune’s clouds', landHint: 'Or tap Neptune once more to dive in. Feel the fastest winds in the solar system.' },
 };
 
+// Worlds with surface highlights that are not the seven planets: the photo card
+// and the strip of highlights name them differently from the planet panel.
+const FEATURE_WORLDS = {
+  moon: { name: 'the Moon', chip: 'MOON · REAL NASA IMAGE', back: 'Back to the Moon' },
+  sun: { name: 'the Sun', chip: 'SUN · REAL NASA IMAGE', back: 'Back to the Sun' },
+  earth: { name: 'Earth', chip: 'EARTH · REAL NASA IMAGE', back: 'Back to Earth' },
+};
+
 export class Interface {
   constructor(app, actions) {
     this.actions = actions;
@@ -42,13 +50,13 @@ export class Interface {
         <button class="text-button" data-action="home">${icon('back')} Back to space</button>
         <p class="eyebrow">LUNAR FIELD TRIP</p>
         <h1>Hello, Moon.</h1>
-        <p>Tap a glowing node.<br>Every stop has a story to discover.</p>
+        <p>Tap a numbered marker for a real NASA photo,<br>or a glowing node to explore the ground.</p>
       </section>
       <section class="moon-intro sun-intro" id="sun-intro" hidden>
         <button class="text-button" data-action="home">${icon('back')} Back to space</button>
         <p class="eyebrow">SOLAR OBSERVATORY</p>
         <h1>Hello, Sun.</h1>
-        <p>A star full of surprises.<br>Tap a node. Let’s look closer.</p>
+        <p>A star full of surprises.<br>Tap a marker for a real photo, or a node to look closer.</p>
       </section>
       <section class="moon-intro mars-intro" id="mars-intro" hidden>
         <button class="text-button" data-action="home">${icon('back')} Back to space</button>
@@ -60,7 +68,7 @@ export class Interface {
         <button class="text-button" data-action="back" id="earth-back">${icon('back')} Back to space</button>
         <p class="eyebrow" id="earth-eyebrow">OUR LIVING PLANET</p>
         <h1 id="earth-title">Hello, Earth.</h1>
-        <p>Drag, swipe or scroll to turn.<br>Pinch to zoom. Tap a node to explore.</p>
+        <p>Drag, swipe or scroll to turn.<br>Tap a numbered marker for a real photo, or a node to explore.</p>
       </section>
       <section class="moon-intro wonder-intro" id="wonder-intro" hidden>
         <button class="text-button" data-action="back">${icon('back')} Back to continent</button>
@@ -80,6 +88,7 @@ export class Interface {
       </nav>
       <div id="labels" class="labels" aria-label="Objects to explore"></div>
       <div id="highlights" class="highlights" aria-label="Surface highlights"></div>
+      <aside id="feature-strip" class="feature-strip" aria-label="What’s special here" hidden></aside>
       <aside class="novi-message" id="novi-message"><span class="mini-face" aria-hidden="true"><i></i><i></i></span><p><strong>Your co-pilot, Novi</strong><span>Small explorer. Endless questions.</span></p></aside>
       <aside id="discovery" class="discovery" aria-label="Science discovery" hidden></aside>
       <footer class="field-note" id="field-note">A playful universe. Real science. <span>Sizes & distances are not to scale.</span></footer>
@@ -172,6 +181,7 @@ export class Interface {
     this.elements.labels.innerHTML = labels.map(label => `<button class="explore-node" aria-label="Explore ${label.text}" data-${kind === 'space' ? 'destination' : 'poi'}="${label.id}"><span class="target-dot" aria-hidden="true"></span></button>`).join('');
     this.labelButtons = [...this.elements.labels.children];
     this.clearHighlights();
+    this.hideFeatureStrip();
     this.hideDiscovery();
   }
   earthRegion(region) {
@@ -194,7 +204,7 @@ export class Interface {
       const x = (this.scratch.x + 1) / 2 * innerWidth, y = (-this.scratch.y + 1) / 2 * innerHeight;
       const button = this.labelButtons[i];
       button.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
-      button.hidden = this.busy || !!this.activeDiscovery || label.visible?.(engine) === false || this.scratch.z < -1 || this.scratch.z > 1 || x < 25 || x > innerWidth - 25 || y < 88 || y > innerHeight - 60;
+      button.hidden = this.busy || !!this.activeDiscovery || !!this.activeFeature || label.visible?.(engine) === false || this.scratch.z < -1 || this.scratch.z > 1 || x < 25 || x > innerWidth - 25 || y < 88 || y > innerHeight - 60;
     });
   }
   // Markers for the planet overview. They are hidden while the globe is moving,
@@ -210,9 +220,26 @@ export class Interface {
     this.highlightButtons = null;
     this.elements.highlights.innerHTML = '';
   }
+  // A compact list of the body's highlights, shown on the Moon, the Sun and Earth,
+  // which have no planet panel of their own.
+  featureStrip(id) {
+    const items = planetFeatures[id] || [];
+    if (!items.length) return this.hideFeatureStrip();
+    const name = FEATURE_WORLDS[id]?.name || 'planet';
+    this.featureStripWorld = id;
+    this.elements['feature-strip'].innerHTML = `<p class="eyebrow">WHAT’S SPECIAL HERE</p>
+      <ul>${items.map((item, index) => `<li><button data-feature="${item.id}"><b>${index + 1}</b><span>${item.title}<small>${item.kicker}</small></span></button></li>`).join('')}</ul>
+      <small class="feature-note">Real NASA photographs. Tap a number on ${name} or a name here.</small>`;
+    this.elements['feature-strip'].hidden = false;
+  }
+  hideFeatureStrip() {
+    this.featureStripWorld = null;
+    this.elements['feature-strip'].hidden = true;
+    this.elements['feature-strip'].innerHTML = '';
+  }
   projectHighlights(anchors, camera) {
     if (!this.highlightButtons) return;
-    const hidden = !anchors || this.busy || !!this.activeFeature;
+    const hidden = !anchors || this.busy || !!this.activeFeature || this.highlightSuppressed;
     this.highlightButtons.forEach((button, i) => {
       const anchor = anchors?.[i];
       if (hidden || !anchor) { button.hidden = true; return; }
@@ -226,6 +253,10 @@ export class Interface {
   showDiscovery(id) {
     const d = discoveries[id]; this.activeDiscovery = d;
     this.activeFeature = null;
+    // On the Moon, the Sun and Earth the markers and the highlight strip give way to
+    // a full discovery card; on the planets they stay up beside the planet panel.
+    this.highlightSuppressed = this.kind !== 'space';
+    if (this.kind !== 'space') this.hideFeatureStrip();
     this.elements.discovery.classList.remove('feature-open');
     this.previousFocus = document.activeElement;
     const highlights = planetFeatures[id] || [];
@@ -268,30 +299,52 @@ export class Interface {
     this.actions.track?.('surface', id);
   }
   showFeature(planetId, featureId) {
-    const planet = discoveries[planetId];
     const item = (planetFeatures[planetId] || []).find(feature => feature.id === featureId);
-    if (!planet || !item) return;
+    const planet = FEATURE_WORLDS[planetId] ? null : discoveries[planetId];
+    const name = FEATURE_WORLDS[planetId]?.name || planet?.title;
+    if (!name || !item) return;
     this.activeDiscovery = planet;
     this.activeFeature = item;
+    this.hideFeatureStrip();
     this.previousFocus = document.activeElement;
-    this.elements['location-chip'].textContent = `SOLAR SYSTEM · ${planet.title.toUpperCase()}`;
-    this.elements.discovery.innerHTML = `<div class="discovery-top"><span class="discovery-symbol">${icon('planet')}</span><button class="tool" data-action="close-discovery" aria-label="Back to ${planet.title} overview">${icon('close')}</button></div>
-      <img class="feature-shot" src="${import.meta.env.BASE_URL}features/${item.image}" alt="NASA photograph: ${item.title}" loading="lazy" decoding="async">
-      <p class="feature-credit">${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>
-      <p class="eyebrow">${planet.title.toUpperCase()} · REAL NASA IMAGE</p><h2 tabindex="-1">${item.title}</h2>
+    this.elements['location-chip'].textContent = FEATURE_WORLDS[planetId]?.chip || `SOLAR SYSTEM · ${name.toUpperCase()}`;
+    this.elements.discovery.innerHTML = `<div class="discovery-top"><span class="discovery-symbol">${icon('planet')}</span><button class="tool" data-action="close-discovery" aria-label="Back to ${name} overview">${icon('close')}</button></div>
+      ${item.video
+        ? `<video class="feature-video" poster="${import.meta.env.BASE_URL}features/${item.image}" muted loop playsinline preload="none" aria-label="NASA video: ${item.title}"><source src="${import.meta.env.BASE_URL}features/video/${item.video.file}" type="video/mp4"></video>
+      <p class="feature-credit">Video: ${item.video.credit} · <a href="${item.video.source}" target="_blank" rel="noopener noreferrer">${item.video.sourceLabel}</a><br>Still: ${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>`
+        : `<img class="feature-shot" src="${import.meta.env.BASE_URL}features/${item.image}" alt="NASA photograph: ${item.title}" loading="lazy" decoding="async">
+      <p class="feature-credit">${item.credit} · <a href="${item.source}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></p>`}
+      <p class="eyebrow">${name.toUpperCase()} · ${item.video ? 'REAL NASA VIDEO' : 'REAL NASA IMAGE'}</p><h2 tabindex="-1">${item.title}</h2>
       <p class="feature-kicker">${item.kicker}</p>
       <p>${item.caption}</p>
-      <button class="text-button" data-action="back">${icon('back')}Back to ${planet.title}</button>`;
+      <button class="text-button" data-action="back">${icon('back')}${FEATURE_WORLDS[planetId]?.back || `Back to ${name}`}</button>`;
+    // A clip is fetched only now, when its card opens: nothing on first load. It
+    // stays muted and inline, and skips autoplay when the connection asks to save data.
+    const clip = this.elements.discovery.querySelector('.feature-video');
+    if (clip) {
+      clip.muted = true;
+      if (!navigator.connection?.saveData) { const played = clip.play(); played?.catch(() => {}); }
+      clip.addEventListener('click', () => { if (clip.paused) clip.play()?.catch(() => {}); else clip.pause(); });
+    }
     this.elements.discovery.classList.add('feature-open');
     this.elements.discovery.hidden = false;
     document.body.classList.add('discovering');
     this.elements.discovery.querySelector('h2').focus({ preventScroll: true });
     this.elements.discovery.scrollTop = 0;
-    this.status(`${item.title}. Real NASA photograph.`);
+    this.status(`${item.title}. Real NASA ${item.video ? 'video' : 'photograph'}.`);
   }
   hideDiscovery() {
     this.activeDiscovery = null;
     this.activeFeature = null;
+    this.highlightSuppressed = false;
+    // A clip must stop when its card closes: the card is hidden, not unloaded.
+    const clip = this.elements.discovery.querySelector('.feature-video');
+    if (clip) {
+      clip.pause();
+      clip.querySelectorAll('source').forEach(source => source.remove());
+      clip.removeAttribute('src');
+      clip.load();
+    }
     this.elements.discovery.classList.remove('feature-open');
     this.elements.discovery.hidden = true;
     document.body.classList.remove('discovering');
@@ -316,7 +369,7 @@ export class Interface {
       <p>Novi is an original fictional explorer. The transforming spacecraft, scanner, short journeys, and gravity lab equipment are imagined. A real lunar hover vehicle would need thrust: there is almost no air for wings or fans to push against.</p>
       <p>Our crater names and catalog measurements come from the USGS / IAU Gazetteer. The local terrain is an artistic diorama, not surveyed topography. Craters are compressed in scale and spacing, and rock models represent real rock types rather than known specimens at these positions.</p>
       <p>The Earth and Moon use credited NASA maps. Lighting, speeds, sizes, and distances are arranged for exploration. The Sun is a stylized illustration. No NASA endorsement is implied.</p>
-      <p>Zoom to a planet and numbered markers show what makes it special. Each one opens a real NASA photograph from the NASA Image and Video Library, with its own credit and source link. The markers sit on illustrated globes, so they show that a highlight exists rather than its surveyed position.</p>
+      <p>Zoom to a planet, the Moon, the Sun or Earth and numbered markers show what makes it special. Each one opens a real NASA photograph from the NASA Image and Video Library, with its own credit and source link. On the planets, the Moon and the Sun the markers sit on illustrated globes and dioramas, so they show that a highlight exists rather than its surveyed position; on Earth they sit at the feature's real latitude and longitude.</p>
       <p>Tap a world or a glowing node to discover its name and science. Novi navigates automatically. Back returns to the overview; Home returns to space. All destinations are open from the beginning. Your mission journal saves on this device only, and you can erase it from the journal at any time.</p>
       <h3>Art & imagery credits</h3><p>Earth: NASA Earth Observatory, Blue Marble Next Generation (July 2004), Reto Stöckli. Moon: NASA / GSFC / Arizona State University, LRO CGI Moon Kit, Ernie Wright. Novi, equipment, terrain and interface are original code-authored artwork.</p>
       <p><a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" target="_blank" rel="noopener noreferrer">NASA media usage guidelines</a> · <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener noreferrer">Moon map credits</a></p>

@@ -2,6 +2,15 @@ import * as THREE from 'three';
 import { createSun, SUNSPOT_DIRECTION } from '../models/sun.js';
 import { createNovi } from '../models/novi.js';
 import { starfield } from './shared.js';
+import { planetFeatures } from '../data/features.js';
+
+// Marker directions on the camera-facing half of the star, in feature order.
+const FEATURE_DIRECTIONS = [
+  new THREE.Vector3(.18, .2, .96),
+  new THREE.Vector3(-.5, .22, .84),
+  new THREE.Vector3(.62, -.28, .73),
+  new THREE.Vector3(-.12, -.55, .83),
+].map(direction => direction.normalize());
 
 export const solarStops = {
   photosphere: new THREE.Vector3(.5, -1.15, 3.8),
@@ -56,5 +65,12 @@ export function createSolarScene() {
       novi.root.scale.setScalar(width < 760 ? .48 : .65);
     },
     update(dt, time, engine) { solar.update(time, engine.camera); novi.update(time, engine.paused, dt); stars.update(time, engine.paused, dt); },
+    // Anchors for the "what's special here" markers, one per Sun highlight.
+    featureAnchors() {
+      return (planetFeatures.sun || []).map((item, index) => {
+        const direction = FEATURE_DIRECTIONS[index % FEATURE_DIRECTIONS.length];
+        return { id: item.id, position: direction.clone().multiplyScalar(4.05), normal: direction.clone(), center: new THREE.Vector3() };
+      });
+    },
   };
 }
