@@ -35,12 +35,26 @@ export const SOLAR_PLANETS = [
   { id: 'neptune', name: 'Neptune', sub: 'Windy blue giant', orbit: 21.4, radius: 0.64, realPeriodYears: 164.79, period: compressedOrbitPeriod(164.79), phase: -2.35, spin: 0.08 },
 ];
 
+// The planet close-up turns the camera around the visited world. These limits keep
+// the sweep inside a comfortable range: a full turn sideways, and never so close to
+// a pole that the horizon tips over.
+export const VISIT_PITCH_LIMIT = 1.15;
+export const VISIT_ELEVATION_LIMIT = 1.35;
+
+const wrapRadians = value => ((value + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+
 export class SolarControls {
-  constructor(onChange = () => {}) {
+  constructor(onChange = () => {}, onVisit = () => {}) {
     this.onChange = onChange;
+    this.onVisit = onVisit;
     this.pose = { pitch: 27, yaw: 0, zoom: 1 };
+    // Camera orbit around the planet we are visiting, in radians, layered on top of
+    // the fixed close-up framing. Yaw turns around the world's own up axis and pitch
+    // tips the view up or down; the planet keeps its real axial tilt either way.
+    this.visit = { yaw: 0, pitch: 0 };
     this.enabled = true;
     this.orbitEnabled = true;
+    this.visitEnabled = false;
     this.pointers = new Map();
     this.moved = false;
     this.listeners = [];
@@ -63,57 +77,97 @@ export class SolarControls {
   setOrbitEnabled(enabled) {
     this.orbitEnabled = enabled;
   }
+  setVisitEnabled(enabled) {
+    this.visitEnabled = enabled;
+    if (!enabled) this.clear();
+  }
+  setVisit(visit) {
+    const next = { ...this.visit, ...visit };
+    if (![next.yaw, next.pitch].every(Number.isFinite)) return;
+    this.visit = {
+      yaw: wrapRadians(next.yaw),
+      pitch: clamp(next.pitch, -VISIT_PITCH_LIMIT, VISIT_PITCH_LIMIT),
+    };
+    this.onVisit(this.visit);
+  }
+  resetVisit() {
+    this.visit = { yaw: 0, pitch: 0 };
+    this.onVisit(this.visit);
+  }
+  // About a third of a turn across a phone screen: enough to walk around a planet
+  // without the drag feeling twitchy.
+  orbitVisit(dx, dy) { this.setVisit({ yaw: this.visit.yaw - dx * 0.010, pitch: this.visit.pitch + dy * 0.006 }); }
   clear() {
-    for (const id of this.pointers.keys()) {
-      try { this.element?.releasePointerCapture(id); } catch {}
+    for (const pointer of this.pointers.values()) {
+      try { pointer.capture?.releasePointerCapture?.(pointer.id); } catch {}
     }
     this.pointers.clear();
     this.moved = true;
   }
   canPick(event) { return this.enabled && !this.moved && this.pointers.size === 1 && this.pointers.has(event.pointerId); }
-  attach(element) {
+  // `extras` are overlay elements that sit on top of the canvas and should take part
+  // in the same gesture. The planet's highlight pills cover much of the globe, so a
+  // drag that starts on one has to orbit the view too, and its click is dropped when
+  // the finger moved. Their pointer events bubble up from the pills, so one listener
+  // per layer covers every pill that is rendered later.
+  attach(element, extras = []) {
     this.dispose();
     this.element = element;
-    const listen = (name, handler, options) => {
-      element.addEventListener(name, handler, options);
-      this.listeners.push(() => element.removeEventListener(name, handler, options));
+    const listen = (target, name, handler, options) => {
+      target.addEventListener(name, handler, options);
+      this.listeners.push(() => target.removeEventListener(name, handler, options));
     };
     const pair = () => {
       const [a, b] = [...this.pointers.values()];
       return { distance: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     };
-    listen('pointerdown', e => {
-      if (!this.enabled || (e.button !== undefined && e.button !== 0)) return;
-      if (!this.pointers.size) this.moved = false;
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY });
-      if (this.pointers.size > 1) this.moved = true;
-      try { element.setPointerCapture(e.pointerId); } catch {}
-    });
-    listen('pointermove', e => {
-      const p = this.pointers.get(e.pointerId);
-      if (!this.enabled || !p) return;
-      const previous = this.pointers.size === 2 ? pair() : null;
-      const dx = e.clientX - p.x, dy = e.clientY - p.y;
-      p.x = e.clientX; p.y = e.clientY;
-      if (Math.hypot(p.x - p.startX, p.y - p.startY) > 6) this.moved = true;
-      if (!this.orbitEnabled) return;
-      if (this.pointers.size === 1 && this.moved) {
-        this.setPose({ yaw: this.pose.yaw - dx * 0.22, pitch: this.pose.pitch + dy * 0.18 });
-      } else if (this.pointers.size === 2) {
-        const next = pair();
-        this.moved = true;
-        this.setPose({ yaw: this.pose.yaw - (next.x - previous.x) * 0.22, pitch: this.pose.pitch + (next.y - previous.y) * 0.18 });
-        if (previous.distance > 2 && next.distance > 2) this.setPose({ zoom: this.pose.zoom * (previous.distance / next.distance) });
-      }
-    });
-    const release = e => {
-      this.pointers.delete(e.pointerId);
-      try { element.releasePointerCapture(e.pointerId); } catch {}
+    const bind = target => {
+      listen(target, 'pointerdown', e => {
+        if (!this.enabled || (e.button !== undefined && e.button !== 0)) return;
+        if (!this.pointers.size) this.moved = false;
+        // Capture on whatever was actually pressed so a tap on a pill still clicks it.
+        const capture = e.target?.setPointerCapture ? e.target : target;
+        this.pointers.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, capture });
+        if (this.pointers.size > 1) this.moved = true;
+        try { capture.setPointerCapture(e.pointerId); } catch {}
+      });
+      listen(target, 'pointermove', e => {
+        const p = this.pointers.get(e.pointerId);
+        if (!this.enabled || !p) return;
+        const previous = this.pointers.size === 2 ? pair() : null;
+        const dx = e.clientX - p.x, dy = e.clientY - p.y;
+        p.x = e.clientX; p.y = e.clientY;
+        if (Math.hypot(p.x - p.startX, p.y - p.startY) > 6) this.moved = true;
+        if (!this.orbitEnabled) {
+          if (this.visitEnabled && this.pointers.size === 1 && this.moved) this.orbitVisit(dx, dy);
+          return;
+        }
+        if (this.pointers.size === 1 && this.moved) {
+          this.setPose({ yaw: this.pose.yaw - dx * 0.22, pitch: this.pose.pitch + dy * 0.18 });
+        } else if (this.pointers.size === 2) {
+          const next = pair();
+          this.moved = true;
+          this.setPose({ yaw: this.pose.yaw - (next.x - previous.x) * 0.22, pitch: this.pose.pitch + (next.y - previous.y) * 0.18 });
+          if (previous.distance > 2 && next.distance > 2) this.setPose({ zoom: this.pose.zoom * (previous.distance / next.distance) });
+        }
+      });
+      const release = e => {
+        const p = this.pointers.get(e.pointerId);
+        this.pointers.delete(e.pointerId);
+        try { p?.capture?.releasePointerCapture?.(e.pointerId); } catch {}
+      };
+      listen(target, 'pointerup', release);
+      listen(target, 'pointercancel', e => { this.moved = true; release(e); });
+      listen(target, 'lostpointercapture', e => { this.pointers.delete(e.pointerId); });
     };
-    listen('pointerup', release);
-    listen('pointercancel', e => { this.moved = true; release(e); });
-    listen('lostpointercapture', e => { this.pointers.delete(e.pointerId); });
-    listen('wheel', e => {
+    bind(element);
+    for (const extra of extras) {
+      if (!extra) continue;
+      bind(extra);
+      // A drag that began on a pill must not also open its card.
+      listen(extra, 'click', e => { if (this.moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+    }
+    listen(element, 'wheel', e => {
       if (!this.enabled || !this.orbitEnabled) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1;
@@ -234,13 +288,21 @@ export async function createSpace(engine) {
   scene.add(novi.root);
 
   let activeEngine = engine;
-  const controls = new SolarControls(() => {
-    if (activeEngine && !motion.visitingPlanet) motion.applyCamera(activeEngine);
-  });
+  // The planet's highlight pills are painted over the globe, so they join the drag
+  // surface; without them a drag that starts on a pill would do nothing.
+  const dragOverlays = () => [document.querySelector('#highlights')];
+  const controls = new SolarControls(
+    () => {
+      if (activeEngine && !motion.visitingPlanet) motion.applyCamera(activeEngine);
+    },
+    () => {
+      if (activeEngine && motion.visitingPlanet && !motion.visitingSurface) motion.applyVisitView(activeEngine);
+    },
+  );
 
   const motion = createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, planets, belt, controls, shipLight, inspectLight, stars });
 
-  return {
+  const world = {
     kind: 'space',
     scene,
     novi,
@@ -253,17 +315,31 @@ export async function createSpace(engine) {
     labels,
     activate(eng) {
       activeEngine = eng;
-      controls.attach(eng.renderer.domElement);
+      controls.attach(eng.renderer.domElement, dragOverlays());
       controls.setEnabled(true);
-      controls.setOrbitEnabled(!motion.visitingPlanet);
+      controls.setOrbitEnabled(!world.visitingPlanet);
+      controls.setVisitEnabled(!!world.visitingPlanet && !world.visitingSurface);
     },
     deactivate() { controls.dispose(); },
     setInteractive(value) {
       controls.setEnabled(value);
-      controls.setOrbitEnabled(value && !motion.visitingPlanet);
+      controls.setOrbitEnabled(value && !world.visitingPlanet);
+      controls.setVisitEnabled(value && !!world.visitingPlanet && !world.visitingSurface);
     },
     ...motion,
   };
+  // main.js tracks the visit on the world object while the motion methods read it
+  // through `this`. Keeping one copy means the overview camera really is locked in a
+  // planet view, and the close-up orbit knows which world it is turning around.
+  for (const key of ['visitingPlanet', 'visitingSurface']) {
+    Object.defineProperty(world, key, {
+      get: () => motion[key],
+      set: value => { motion[key] = value; },
+      enumerable: true,
+      configurable: true,
+    });
+  }
+  return world;
 }
 
 // An artistic inclined orbit, independent of Earth's axial spin (150 seconds per lap).
@@ -285,10 +361,15 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
   const _inward = new THREE.Vector3();
   const _up = new THREE.Vector3();
   const _worldUp = new THREE.Vector3(0, 1, 0);
+  const _frameForward = new THREE.Vector3();
+  const _frameRight = new THREE.Vector3();
+  const _frameUp = new THREE.Vector3();
   const _lookMat = new THREE.Matrix4();
   const _posA = new THREE.Vector3();
   const _posB = new THREE.Vector3();
   const _lightOffset = new THREE.Vector3(-3.2, 3.8, 4.2);
+  const _lightNow = new THREE.Vector3();
+  const _visitDir = new THREE.Vector3();
 
   const planetPhases = {};
   if (planets) {
@@ -313,6 +394,21 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
     center.y + (surface && id === 'saturn' ? orbitR * 0.34 : 0) + Math.sin(angle + 0.35) * (orbitR * (surface ? 0.14 : 0.22)),
     center.z + Math.sin(angle) * orbitR,
   );
+
+  // The close-up frames the planet against a fixed offset on the screen rather than in
+  // world space: above the middle on phones, left of the middle on wide screens, so the
+  // discovery panel never covers it. Turning the view keeps that framing.
+  const visitLook = (center, radius, cameraPosition) => {
+    _frameForward.copy(center).sub(cameraPosition).normalize();
+    _frameRight.crossVectors(_frameForward, _worldUp);
+    if (_frameRight.lengthSq() < 1e-6) _frameRight.set(1, 0, 0);
+    _frameRight.normalize();
+    _frameUp.crossVectors(_frameRight, _frameForward).normalize();
+    const mobile = lastWidth < 760;
+    return center.clone()
+      .addScaledVector(_frameRight, mobile ? 0 : radius * 1.45)
+      .addScaledVector(_frameUp, mobile ? -radius * 1.1 : 0.08);
+  };
 
   const planetOrbitPose = (id, angle, dir = visitOrbitDir, surface = motion.visitingSurface) => {
     const p = planets?.[id];
@@ -394,7 +490,13 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
     visitingPlanet: null,
     visitingSurface: false,
     setIdle(value) { idle = value; },
-    resetVisitOrbit() { visitOrbitAngle = 0.9; visitOrbitDir = -1; },
+    resetVisitOrbit() {
+      visitOrbitAngle = 0.9; visitOrbitDir = -1;
+      // Every arrival starts from the same framing, not wherever the last drag left it.
+      controls?.resetVisit?.();
+    },
+    // Drop any orbit offsets without touching Novi's own orbit around the planet.
+    resetVisitView() { controls?.resetVisit?.(); },
     setVisitOrbit(angle, dir = -1) {
       visitOrbitAngle = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       visitOrbitDir = dir < 0 ? -1 : 1;
@@ -406,6 +508,24 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
       const view = computeOverview(lastWidth, lastHeight);
       engine.camera.position.copy(view.position);
       engine.look.copy(view.look);
+    },
+    // The planet close-up keeps its distance and framing and turns the camera around
+    // the world instead. The planet's own axis is untouched, so a 98 degree tilt still
+    // reads as a 98 degree tilt from any side.
+    applyVisitView(engine) {
+      if (!this.visitingPlanet || this.visitingSurface) return;
+      const focus = this.planetFocusView(this.visitingPlanet, lastWidth);
+      if (!focus) return;
+      const visit = controls?.visit || { yaw: 0, pitch: 0 };
+      _visitDir.copy(focus.position).sub(focus.target);
+      const radius = Math.max(_visitDir.length(), 1e-3);
+      _visitDir.normalize();
+      const azimuth = Math.atan2(_visitDir.x, _visitDir.z) + visit.yaw;
+      const elevation = clamp(Math.asin(clamp(_visitDir.y, -1, 1)) + visit.pitch, -VISIT_ELEVATION_LIMIT, VISIT_ELEVATION_LIMIT);
+      const level = Math.cos(elevation);
+      _visitDir.set(Math.sin(azimuth) * level, Math.sin(elevation), Math.cos(azimuth) * level);
+      engine.camera.position.copy(focus.target).addScaledVector(_visitDir, radius);
+      engine.look.copy(visitLook(focus.target, focus.radius, engine.camera.position));
     },
     overviewPose(width = lastWidth, height = lastHeight) {
       const view = computeOverview(width, height);
@@ -447,13 +567,13 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
       const dist = Math.max(4.4, r * (id === 'saturn' ? 7.2 : 5.8)) * (mobile ? 1.18 : 1);
       const position = center.clone().addScaledVector(camDir, dist);
       // Frame planet and Novi's orbit clearly alongside the discovery panel
-      const look = center.clone().add(mobile ? new THREE.Vector3(0, -r * 1.25, 0) : new THREE.Vector3(r * 1.45, 0.08, 0));
+      const look = visitLook(center, r, position);
       const noviPos = entry.position.clone();
       const noviLookAt = entry.position.clone().add(entry.tangent);
       const noviQuaternion = entry.quaternion.clone();
       const noviTangent = entry.tangent.clone();
       const noviScale = clamp(r * 0.16, 0.11, 0.25);
-      return { position, look, noviPos, noviLookAt, noviQuaternion, noviTangent, noviScale, orbitAngle, orbitDir, target: center.clone() };
+      return { position, look, radius: r, noviPos, noviLookAt, noviQuaternion, noviTangent, noviScale, orbitAngle, orbitDir, target: center.clone() };
     },
     surfaceFocusView(id, width = lastWidth, fromOrbit = null) {
       const p = planets?.[id];
@@ -597,7 +717,10 @@ export function createSpaceMotion({ earth, air, moon, sun, novi, orbit, solar, p
       if (inspectLight) {
         if (this.visitingPlanet && planets?.[this.visitingPlanet]) {
           const center = planets[this.visitingPlanet].mesh.position;
-          inspectLight.position.copy(center).add(_lightOffset);
+          // The close-up key light rides with the orbit, so whichever side we turn to
+          // is lit. Without this, dragging round to the night side shows a black disc.
+          _lightNow.copy(_lightOffset).applyAxisAngle(_worldUp, controls?.visit?.yaw || 0);
+          inspectLight.position.copy(center).add(_lightNow);
           inspectLight.target.position.copy(center);
           inspectLight.intensity = this.visitingSurface ? 1.15 : 0.78;
         } else {

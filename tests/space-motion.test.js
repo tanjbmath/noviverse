@@ -7,6 +7,8 @@ import {
   EARTH_ORBIT_SECONDS,
   SOLAR_PLANETS,
   SolarControls,
+  VISIT_ELEVATION_LIMIT,
+  VISIT_PITCH_LIMIT,
 } from '../src/scenes/space.js';
 import { starfield } from '../src/scenes/shared.js';
 import { createNovi } from '../src/models/novi.js';
@@ -329,3 +331,91 @@ test('SolarControls allows tap picking when overview orbit is locked during plan
 
 
 
+
+test('a drag in the planet close-up turns the camera around the world, not the overview', () => {
+  const listeners = {};
+  const fakeElement = {
+    addEventListener(name, fn) { listeners[name] = fn; },
+    removeEventListener(name) { delete listeners[name]; },
+    setPointerCapture() {},
+    releasePointerCapture() {},
+  };
+  const overview = [], visits = [];
+  const controls = new SolarControls(pose => overview.push({ ...pose }), visit => visits.push({ ...visit }));
+  controls.attach(fakeElement);
+  controls.setEnabled(true);
+  controls.setOrbitEnabled(false);
+  controls.setVisitEnabled(true);
+  const pose = { ...controls.pose };
+
+  listeners.pointerdown({ pointerId: 1, button: 0, clientX: 200, clientY: 300, target: fakeElement });
+  assert.equal(controls.canPick({ pointerId: 1 }), true);
+  // Jitter inside the drag threshold still counts as a tap.
+  listeners.pointermove({ pointerId: 1, clientX: 203, clientY: 302, target: fakeElement });
+  assert.equal(controls.canPick({ pointerId: 1 }), true);
+  assert.deepEqual(controls.visit, { yaw: 0, pitch: 0 });
+
+  // A real drag orbits the planet view and leaves the solar-system overview alone.
+  listeners.pointermove({ pointerId: 1, clientX: 260, clientY: 300, target: fakeElement });
+  assert.equal(controls.canPick({ pointerId: 1 }), false);
+  assert.ok(controls.visit.yaw < -0.4, `drag right turns the view (yaw ${controls.visit.yaw})`);
+  assert.deepEqual(controls.pose, pose, 'overview pose untouched');
+  assert.equal(overview.length, 0, 'overview camera not driven');
+
+  // Vertical drags tip the view up, within limits.
+  listeners.pointermove({ pointerId: 1, clientX: 260, clientY: 3000, target: fakeElement });
+  assert.equal(controls.visit.pitch, VISIT_PITCH_LIMIT);
+
+  // Two-finger pinches in the close-up do not zoom the page or the overview.
+  listeners.pointerdown({ pointerId: 2, button: 0, clientX: 300, clientY: 400, target: fakeElement });
+  listeners.pointermove({ pointerId: 2, clientX: 340, clientY: 460, target: fakeElement });
+  assert.equal(controls.pose.zoom, pose.zoom);
+  assert.equal(overview.length, 0);
+  assert.ok(visits.length > 0);
+
+  listeners.pointerup({ pointerId: 1, target: fakeElement });
+  listeners.pointerup({ pointerId: 2, target: fakeElement });
+  controls.setVisitEnabled(false);
+  controls.setVisit({ yaw: 0, pitch: 0 });
+  controls.dispose();
+});
+
+test('the close-up orbit keeps its distance, leaves the planet and its tilt where they are', () => {
+  const { planets, motion, engine, controls } = setupSolarSystem(390, 844);
+  motion.setIdle(false);
+  planets.uranus.mesh.rotation.z = 1.706; // Uranus's real 98 degree tilt, as the model sets it
+  motion.visitingPlanet = 'uranus';
+  const center = planets.uranus.mesh.position.clone();
+  const base = motion.planetFocusView('uranus', 390);
+  const radius = base.position.distanceTo(center);
+  const tilt = planets.uranus.mesh.quaternion.clone();
+
+  motion.applyVisitView(engine);
+  assert.ok(engine.camera.position.distanceTo(base.position) < 1e-9, 'no offsets reproduce the arrival framing');
+  assert.ok(engine.look.distanceTo(base.look) < 1e-9);
+  const start = engine.camera.position.clone();
+
+  controls.setVisit({ yaw: Math.PI / 2, pitch: 0 });
+  motion.applyVisitView(engine);
+  assert.ok(engine.camera.position.distanceTo(start) > 1, 'camera swings around the planet');
+  assert.ok(Math.abs(engine.camera.position.distanceTo(center) - radius) < 1e-6, 'orbit holds the arrival distance');
+  assert.ok(planets.uranus.mesh.position.equals(center), 'the planet itself stays put');
+  assert.ok(planets.uranus.mesh.quaternion.equals(tilt), 'the planet keeps its axial tilt while the view turns');
+
+  controls.setVisit({ yaw: 0, pitch: 5 });
+  motion.applyVisitView(engine);
+  const dir = engine.camera.position.clone().sub(center).normalize();
+  assert.ok(Math.asin(dir.y) <= VISIT_ELEVATION_LIMIT + 1e-6, 'elevation stays short of the pole');
+
+  // The surface close-up keeps its own framing: no orbit offsets there.
+  motion.visitingSurface = true;
+  const surface = engine.camera.position.clone();
+  controls.setVisit({ yaw: 1.2, pitch: 0.2 });
+  motion.applyVisitView(engine);
+  assert.ok(engine.camera.position.equals(surface), 'surface view ignores the close-up orbit offsets');
+
+  // Arriving at a planet always starts from the clean framing again.
+  motion.visitingSurface = false;
+  motion.resetVisitOrbit();
+  assert.deepEqual(controls.visit, { yaw: 0, pitch: 0 });
+});

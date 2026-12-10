@@ -285,6 +285,7 @@ export class Interface {
     this.elements.discovery.innerHTML = `<div class="discovery-top"><span class="discovery-symbol">${icon(d.icon)}</span><button class="tool" data-action="close-discovery" aria-label="Return to overview">${icon('close')}</button></div>
       <p class="eyebrow">${d.category}</p><h2 tabindex="-1">${d.title}</h2>
       <div class="stats">${d.stats.map(([value, label]) => `<div><strong>${value}</strong><small>${label}</small></div>`).join('')}</div>
+      ${this.kind === 'space' ? '<p class="surface-hint orbit-hint">Drag the planet to circle it and see another side.</p>' : ''}
       ${highlights.length ? `<div class="feature-list"><p class="eyebrow">WHAT’S SPECIAL HERE</p><ul>${highlights.map((f, index) => `<li><button data-feature="${f.id}"><span><b>${index + 1}</b>${f.title}</span><small>${f.kicker}</small></button></li>`).join('')}</ul><small class="feature-note">Real NASA photographs. Tap a number on the planet or a name here.</small></div>` : ''}
       <p>${d.explanation}</p><div class="wonder"><span>${icon('star')} DID YOU KNOW?</span><p>${d.fact}</p></div>
       ${this.actions.isLogged?.(id) ? `<p class="logged">${icon('check')} Logged in your mission journal</p>` : ''}

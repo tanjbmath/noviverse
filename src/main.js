@@ -287,6 +287,7 @@ async function surfaceCloseup(id) {
     const startDir = (visitPose?.tangent || new THREE.Vector3(0, 0, 1).applyQuaternion(qFrom)).clone().normalize();
     const curve = makeFlightCurve(shipFrom, focus.noviPos, startDir, focus.noviTangent, 0.03);
     world.setVisitOrbit?.(focus.orbitAngle, focus.orbitDir);
+    world.resetVisitView?.();
     const flight = engine.animate(duration(1.35), (t, rawT) => {
       const u = cruiseProgress(rawT ?? t, 0.35);
       applyFlightPose(world.novi, curve, {
@@ -649,6 +650,7 @@ async function back() {
       const startDir = (visitPose?.tangent || new THREE.Vector3(0, 0, 1).applyQuaternion(qFrom)).clone().normalize();
       const curve = makeFlightCurve(shipFrom, focus.noviPos, startDir, focus.noviTangent, 0.04);
       world.visitingSurface = false;
+      world.resetVisitView?.();
       world.setVisitOrbit?.(focus.orbitAngle, focus.orbitDir);
       world.novi.setMoving(true);
       const flight = engine.animate(duration(1.2), (t, rawT) => {
