@@ -18,13 +18,13 @@ const gallerySlide = (entry, index, total, item) => {
   const position = `${index + 1} of ${total}`;
   if (entry.type === 'video') {
     return `<figure class="gallery-slide" data-media="video" aria-roledescription="slide" aria-label="Clip ${position}: ${entry.label}">
-            <div class="gallery-frame"><video class="gallery-video" poster="${base}features/${item.image}" muted loop playsinline preload="none" data-src="${base}features/video/${entry.file}" aria-label="NASA clip: ${entry.label}"></video><span class="gallery-badge" aria-hidden="true">NASA CLIP</span></div>
+            <div class="gallery-frame"><img class="gallery-image gallery-still" src="${base}features/${item.image}" alt="NASA photograph of ${item.title}: ${entry.label}, the still the clip starts from" loading="eager" decoding="async"><video class="gallery-video" muted loop playsinline preload="none" data-src="${base}features/video/${entry.file}" aria-label="NASA clip: ${entry.label}"></video><span class="gallery-badge" aria-hidden="true">NASA CLIP</span></div>
             <button type="button" class="gallery-play" aria-label="Play the NASA clip: ${entry.label}"><span class="play-glyph" aria-hidden="true"></span><span class="play-label">Play NASA clip</span></button>
             <figcaption class="gallery-credit"><b>${entry.label}</b> · ${entry.credit} · <a href="${entry.source}" target="_blank" rel="noopener noreferrer">${entry.sourceLabel}</a>${entry.note ? `<br>${entry.note}` : ''}</figcaption>
           </figure>`;
   }
   return `<figure class="gallery-slide" data-media="image" aria-roledescription="slide" aria-label="Photograph ${position}: ${entry.label}">
-            <img class="gallery-image" src="${base}features/${entry.file}" alt="NASA photograph of ${item.title}: ${entry.label}" loading="lazy" decoding="async">
+            <img class="gallery-image" src="${base}features/${entry.file}" alt="NASA photograph of ${item.title}: ${entry.label}" loading="eager" decoding="async">
             <figcaption class="gallery-credit"><b>${entry.label}</b> · ${entry.credit} · <a href="${entry.source}" target="_blank" rel="noopener noreferrer">${entry.sourceLabel}</a></figcaption>
           </figure>`;
 };
@@ -338,7 +338,7 @@ export class Interface {
     const media = featureMedia(item);
     const clips = media.filter(entry => entry.type === 'video').length;
     const stills = media.length - clips;
-    const kind = clips && stills ? `PHOTOS + VIDEO` : clips ? 'VIDEO' : stills > 1 ? `PHOTOS · ${stills}` : 'IMAGE';
+    const kind = clips && stills ? 'PHOTOS + VIDEO' : clips ? 'VIDEO' : stills > 1 ? 'PHOTOS' : 'PHOTO';
     const many = media.length > 1;
     this.elements.discovery.innerHTML = `<div class="discovery-top"><span class="discovery-symbol">${icon('planet')}</span><button class="tool" data-action="close-discovery" aria-label="Back to ${name} overview">${icon('close')}</button></div>
       <div class="feature-gallery${many ? ' is-multi' : ''}" data-gallery>
@@ -401,6 +401,12 @@ export class Interface {
       button.addEventListener('click', () => go(index + Number(button.dataset.galleryStep)));
     });
     dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+    // Every still is fetched and decoded up front, so a slide is never blank for
+    // the moment between a swipe and its photograph arriving.
+    slides.forEach(slide => slide.querySelectorAll('img').forEach(image => {
+      if (image.complete && image.naturalWidth) return;
+      if (image.decode) image.decode().catch(() => {});
+    }));
     slides.forEach((slide, i) => {
       const clip = slide.querySelector('.gallery-video');
       if (!clip) return;
@@ -410,7 +416,8 @@ export class Interface {
         if (!clip.paused) { clip.pause(); return; }
         if (!clip.getAttribute('src')) clip.src = clip.dataset.src;
         clip.muted = true;
-        clip.play()?.catch(() => {});
+        slide.classList.add('is-playing');
+        clip.play()?.catch(() => { slide.classList.remove('is-playing'); });
       };
       button.addEventListener('click', toggle);
       clip.addEventListener('click', toggle);
